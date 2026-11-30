@@ -1,0 +1,23 @@
+# Entornos y cachés
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+.DS_Store
+
+# Datos crudos y procesados: se regeneran con src/extraction.py
+data/raw/*
+data/processed/*
+!data/raw/.gitkeep
+!data/processed/.gitkeep
+!data/README.md
+
+# Artefactos del modelo: solo se versiona el modelo final y sus codificadores
+models/*.pkl
+!models/model.pkl
+!models/label_encoder.pkl
+!models/onehot_encoder.pkl
+!models/tfidf_vectorizer.pkl
+models/*.json
+!models/metrics.json

@@ -1,0 +1,5 @@
+# Parte de Sarahi — aplicación Streamlit + Groq
+# Instalar después de requirements.txt:
+#   pip install -r requirements-app.txt
+streamlit>=1.40
+groq>=0.11

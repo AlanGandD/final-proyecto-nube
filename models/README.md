@@ -1,0 +1,53 @@
+# Modelo
+
+Artefactos generados por `python src/modeling.py`:
+
+| Archivo | Descripción |
+|---|---|
+| `model.pkl` | Pipeline completo: `ColumnTransformer` + `GradientBoostingClassifier` |
+| `label_encoder.pkl` | `LabelEncoder` que mapea `estado` a enteros |
+| `onehot_encoder.pkl` | `OneHotEncoder` de `sector` y `tipo_solicitante` |
+| `tfidf_vectorizer.pkl` | Vectorizador TF-IDF del texto (título + resumen) |
+| `metrics.json` | Accuracy, balanced accuracy, reporte, matriz de confusión y CV |
+
+> Estos artefactos NO se versionan en Git salvo `model.pkl`, `label_encoder.pkl`,
+> `onehot_encoder.pkl`, `tfidf_vectorizer.pkl` y `metrics.json` (ver `.gitignore`).
+
+## Uso rápido
+
+El pipeline recibe un **DataFrame con 4 columnas**: `anio_solicitud` (numérica),
+`sector` (categórica), `tipo_solicitante` (categórica) y `texto` (texto libre).
+El `ColumnTransformer` ya está incluido en `model.pkl`, así que **no** hace falta
+transformar manualmente.
+
+```python
+import joblib
+import pandas as pd
+
+model = joblib.load("models/model.pkl")
+encoder = joblib.load("models/label_encoder.pkl")
+
+nueva = pd.DataFrame([{
+    "anio_solicitud": 2019,
+    "sector": "Ingeniería/física/electricidad",
+    "tipo_solicitante": "empresa",
+    "texto": "sistema de control automático para procesos industriales",
+}])
+
+pred = model.predict(nueva)[0]
+proba = model.predict_proba(nueva)[0]
+
+print(encoder.inverse_transform([pred])[0])          # -> "No otorgada"
+for clase, p in zip(encoder.classes_, proba):
+    print(f"{clase}: {p:.3f}")
+```
+
+## Clases
+
+`label_encoder.classes_` = `['No otorgada', 'Otorgada-caduca']`.
+
+## Nota para la app de Sarahi
+
+La app de Streamlit debe recoger **las 4 entradas** (año, sector, tipo de solicitante y
+texto) y pasarlas como un `DataFrame` con esos nombres exactos de columna. El resultado
+de `predict_proba()` se muestra como porcentaje por clase.
