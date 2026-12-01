@@ -140,7 +140,7 @@ dato, no del modelo, y la app la hace visible con la gráfica de sensibilidad al
 
 **Demo 2: explorador (15 s)**
 
-1. Abre **📊 Explorador de datos**.
+1. Abre **Explorador de datos**.
 2. Mueve el filtro de año o selecciona una sección.
 3. Señala los KPIs y la gráfica anual:
    > “3,004 fichas limpias. Se ve el hallazgo: las no otorgadas se concentran en
@@ -148,7 +148,7 @@ dato, no del modelo, y la app la hace visible con la gráfica de sensibilidad al
 
 **Demo 3: ficha del modelo (10 s)**
 
-1. Abre **🧠 Modelo y métricas**.
+1. Abre **Modelo y métricas**.
 2. Señala accuracy 99.6%, balanced accuracy 99.0% y la matriz de confusión.
 3. Señala la importancia de variables:
    > “El año pesa ~90%; por eso la app advierte que es orientación, no un dictamen.”
@@ -162,7 +162,7 @@ dato, no del modelo, y la app la hace visible con la gráfica de sensibilidad al
 1. Vuelve a **Predicción**.
 2. En **“Recomendación estratégica con IA”**, elige un enfoque, por ejemplo
    **“Ruta de comercialización y licenciamiento”**.
-3. Pulsa **✨ Generar recomendación con IA** (o espera la generación automática).
+3. Pulsa **Generar recomendación con IA** (o espera la generación automática).
 4. Lee en voz alta 2–3 viñetas:
    - Diagnóstico.
    - Ruta de acción (3 pasos).

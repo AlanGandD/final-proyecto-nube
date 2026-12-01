@@ -49,7 +49,6 @@ EDA_PATH = ROOT / "data" / "eda_patentes.csv"
 
 st.set_page_config(
     page_title="PatentePredict · ISOF CLASS",
-    page_icon="⚖️",
     layout="wide",
     initial_sidebar_state="expanded",
 )
@@ -486,7 +485,7 @@ def renderizar_recomendacion(resultado: dict) -> None:
         )
         return
     st.markdown(
-        f'<div class="pp-ai-card"><h4>✨ Recomendación estratégica generada con Groq</h4>'
+        f'<div class="pp-ai-card"><h4>Recomendación estratégica generada con Groq</h4>'
         f'<div class="pp-muted">Modelo activo: <code>{resultado.get("modelo", "—")}</code></div>'
         f"</div>",
         unsafe_allow_html=True,
@@ -511,7 +510,7 @@ def bloque_groq(payload: dict, pred_id: str, api_key: str, modelo: str, foco: st
         return
 
     auto = st.session_state.get("auto_ia", True)
-    if auto or st.button("✨ Generar recomendación con IA", type="primary", key=f"gen_{pred_id}"):
+    if auto or st.button("Generar recomendación con IA", type="primary", key=f"gen_{pred_id}"):
         with st.spinner("Consultando a Groq y preparando la recomendación…"):
             resultado = generar_recomendacion(
                 api_key,
@@ -749,7 +748,6 @@ def tab_prediccion(modelo, encoder, metricas, api_key: str, modelo_chat: str, ed
             st.markdown(
                 """
                 <div class="pp-card" style="text-align:center; padding:44px 22px;">
-                    <div style="font-size:2.4rem;">⚖️</div>
                     <h4>Tu resultado aparecerá aquí</h4>
                     <p>Completa el formulario y pulsa <strong>Clasificar solicitud</strong>.
                     Verás la clase probable, las probabilidades por clase, la sensibilidad
@@ -796,7 +794,7 @@ def tab_prediccion(modelo, encoder, metricas, api_key: str, modelo_chat: str, ed
             unsafe_allow_html=True,
         )
 
-        with st.expander("🔍 Sensibilidad al año (transparencia del modelo)", expanded=False):
+        with st.expander("Sensibilidad al año (transparencia del modelo)", expanded=False):
             st.caption(
                 "El año de solicitud es el predictor dominante del modelo. Esta gráfica "
                 "muestra cómo cambiaría la probabilidad si la misma invención se hubiera "
@@ -816,7 +814,7 @@ def tab_prediccion(modelo, encoder, metricas, api_key: str, modelo_chat: str, ed
             )
 
         st.divider()
-        st.markdown("#### ✨ Recomendación estratégica con IA")
+        st.markdown("#### Recomendación estratégica con IA")
         foco_label = st.selectbox(
             "Enfoque de la recomendación",
             list(FOCOS_IA.keys()),
@@ -858,7 +856,7 @@ def tab_prediccion(modelo, encoder, metricas, api_key: str, modelo_chat: str, ed
             "recomendacion_ia": st.session_state.get("recomendacion", {}).get("resultado"),
         }
         st.download_button(
-            "⬇️ Descargar reporte (JSON)",
+            "Descargar reporte (JSON)",
             data=json.dumps(reporte, ensure_ascii=False, indent=2),
             file_name=f"reporte_patente_{pred['id']}.json",
             mime="application/json",
@@ -1061,7 +1059,7 @@ def tab_explorador(eda: pd.DataFrame) -> None:
         },
     )
     st.download_button(
-        "⬇️ Descargar selección (CSV)",
+        "Descargar selección (CSV)",
         data=tabla.to_csv(index=False).encode("utf-8"),
         file_name="patentes_filtradas.csv",
         mime="text/csv",
@@ -1408,13 +1406,13 @@ streamlit run app.py""",
 # ---------------------------------------------------------------------------
 def sidebar(eda: pd.DataFrame) -> tuple[str, str]:
     with st.sidebar:
-        st.markdown("## ⚖️ PatentePredict")
+        st.markdown("## PatentePredict")
         st.caption("ISOF CLASS · Cómputo en la Nube")
         st.divider()
 
         api_key = obtener_api_key()
         modelo_chat = ""
-        st.markdown("#### 🤖 Asistente Groq")
+        st.markdown("#### Asistente Groq")
         if not GROQ_DISPONIBLE:
             st.error("La librería `groq` no está instalada. Ejecuta `pip install -r requirements.txt`.")
         elif not api_key:
@@ -1445,7 +1443,7 @@ def sidebar(eda: pd.DataFrame) -> tuple[str, str]:
         )
 
         st.divider()
-        st.markdown("#### 🧪 Ejemplos rápidos")
+        st.markdown("#### Ejemplos rápidos")
         st.caption("Carga un caso real del dataset y pulsa Clasificar.")
 
         ejemplos = [
@@ -1502,7 +1500,7 @@ def sidebar(eda: pd.DataFrame) -> tuple[str, str]:
             )
 
         st.divider()
-        st.markdown("#### 📌 Estado del proyecto")
+        st.markdown("#### Estado del proyecto")
         st.markdown(
             f"- Dataset: **{len(eda):,}** fichas\n"
             "- Modelo: **Gradient Boosting**\n"
@@ -1526,10 +1524,10 @@ def main() -> None:
     hero()
     tab1, tab2, tab3, tab4 = st.tabs(
         [
-            "🔮 Predicción",
-            "📊 Explorador de datos",
-            "🧠 Modelo y métricas",
-            "📚 Metodología",
+            "Predicción",
+            "Explorador de datos",
+            "Modelo y métricas",
+            "Metodología",
         ]
     )
     with tab1:

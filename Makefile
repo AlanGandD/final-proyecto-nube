@@ -1,5 +1,5 @@
 # Atajos de desarrollo para PatentePredict
-.PHONY: install data model app test clean
+.PHONY: install data model app test docs clean
 
 install:
 	python3 -m venv .venv
@@ -17,6 +17,11 @@ app:
 
 test:
 	.venv/bin/pytest -q
+
+docs:
+	.venv/bin/pip install -r requirements-docs.txt
+	.venv/bin/python scripts/generar_manual.py
+	.venv/bin/python scripts/generar_presentacion.py
 
 clean:
 	rm -rf .pytest_cache __pycache__ src/__pycache__ tests/__pycache__

@@ -50,15 +50,29 @@ El proyecto convierte ese catálogo en una herramienta de orientación:
 
 | Pestaña | Qué hace |
 |---|---|
-| **🔮 Predicción** | Formulario con año, sección técnica, tipo de solicitante, título y resumen. Muestra clase, probabilidad, confianza, gráfica, sensibilidad al año, recomendación de Groq y reporte JSON descargable. |
-| **📊 Explorador de datos** | Filtros por año, sección, solicitante y estado; KPIs, evolución anual, distribución por sección, composición porcentual, tabla y descarga CSV. |
-| **🧠 Modelo y métricas** | Accuracy, balanced accuracy, validación cruzada, comparación Random Forest vs. Gradient Boosting, matriz de confusión, reporte por clase, importancia de variables y ablación. |
-| **📚 Metodología** | Fuente, variables, clases, limitaciones, equipo, enlaces, comandos de ejecución y despliegue. |
+| **Predicción** | Formulario con año, sección técnica, tipo de solicitante, título y resumen. Muestra clase, probabilidad, confianza, gráfica, sensibilidad al año, recomendación de Groq y reporte JSON descargable. |
+| **Explorador de datos** | Filtros por año, sección, solicitante y estado; KPIs, evolución anual, distribución por sección, composición porcentual, tabla y descarga CSV. |
+| **Modelo y métricas** | Accuracy, balanced accuracy, validación cruzada, comparación Random Forest vs. Gradient Boosting, matriz de confusión, reporte por clase, importancia de variables y ablación. |
+| **Metodología** | Fuente, variables, clases, limitaciones, equipo, enlaces, comandos de ejecución y despliegue. |
 
 La app incluye ejemplos precargados, diseño responsive, tema oscuro y mensajes de
 error claros si falta la clave de Groq o algún artefacto del modelo.
 
 ![Explorador de datos](docs/img/explorador.jpeg)
+
+### Guía rápida de uso
+
+1. **Elige un caso.** Usa un ejemplo del sidebar o captura año, sección técnica,
+   tipo de solicitante, título y resumen.
+2. **Clasifica.** Pulsa **Clasificar solicitud**. La app muestra la clase probable,
+   la probabilidad y la confianza.
+3. **Lee el resultado.** Revisa la tarjeta interpretativa, la gráfica por clase y la
+   sensibilidad al año. Esa gráfica recuerda que el año domina el modelo.
+4. **Genera la ruta.** Elige un enfoque (comercialización, financiamiento, impacto
+   social o riesgos legales), pulsa **Generar recomendación con IA** y descarga el
+   reporte JSON.
+
+La misma ruta se explica con capturas en el manual técnico y en la presentación.
 
 ---
 
@@ -241,6 +255,21 @@ pytest -q
 Las pruebas validan la carga del pipeline, las probabilidades, las funciones de
 limpieza y el esquema del dataset compacto.
 
+### Generar el manual y la presentación
+
+```bash
+pip install -r requirements-docs.txt
+make docs
+# equivalente a:
+python scripts/generar_manual.py
+python scripts/generar_presentacion.py
+```
+
+Los documentos se escriben en `docs/Manual_Tecnico_PatentePredict.docx` y
+`docs/Presentacion_PatentePredict.pptx`. Ambos se construyen desde
+`models/metrics.json`, `data/eda_patentes.csv` y las capturas de `docs/img/`, por lo
+que se regeneran sin edición manual.
+
 ---
 
 ## 9. Despliegue
@@ -277,6 +306,8 @@ final-proyecto-nube/
 │   ├── despliegue.md          # Guía paso a paso de Streamlit Cloud
 │   ├── informe.md             # Informe del proyecto
 │   ├── presentacion.md        # Guion de exposición de 4 minutos
+│   ├── Manual_Tecnico_PatentePredict.docx     # Manual técnico generado
+│   ├── Presentacion_PatentePredict.pptx       # Presentación generada
 │   └── img/                   # Capturas de la app
 ├── models/
 │   ├── model.pkl              # Pipeline completo
@@ -288,6 +319,9 @@ final-proyecto-nube/
 ├── src/
 │   ├── extraction.py          # Descarga, limpieza y exportación
 │   └── modeling.py            # Entrenamiento y exportación
+├── scripts/
+│   ├── generar_manual.py      # Genera el manual DOCX
+│   └── generar_presentacion.py # Genera la presentación PPTX
 ├── tests/                     # Pruebas de pipeline y artefactos
 ├── .streamlit/
 │   ├── config.toml            # Tema oscuro
@@ -295,6 +329,8 @@ final-proyecto-nube/
 ├── requirements.txt           # Dependencias completas (Cloud)
 ├── requirements-app.txt       # Capa de app (referencia)
 ├── requirements-dev.txt       # Pruebas
+├── requirements-docs.txt      # Manual DOCX y presentación PPTX
+├── Makefile                   # Atajos: app, test, docs, data, model
 ├── runtime.txt                # Python 3.12
 └── README.md
 ```
@@ -321,6 +357,8 @@ final-proyecto-nube/
 
 | Documento | Contenido |
 |---|---|
+| [`docs/Manual_Tecnico_PatentePredict.docx`](docs/Manual_Tecnico_PatentePredict.docx) | Manual técnico de 22 páginas: guía rápida, arquitectura, datos, modelo, app, Groq, despliegue, pruebas, seguridad, mantenimiento y anexos |
+| [`docs/Presentacion_PatentePredict.pptx`](docs/Presentacion_PatentePredict.pptx) | Presentación de 12 diapositivas para la exposición, con notas del expositor y guía rápida |
 | [`docs/informe.md`](docs/informe.md) | Informe completo: problema, datos, metodología, resultados, arquitectura, ética y conclusiones |
 | [`docs/arquitectura.md`](docs/arquitectura.md) | Diagrama de componentes, flujo de datos y decisiones de diseño |
 | [`docs/despliegue.md`](docs/despliegue.md) | Despliegue en Streamlit Community Cloud, secretos y solución de problemas |
