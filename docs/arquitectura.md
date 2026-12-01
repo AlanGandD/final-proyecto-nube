@@ -114,7 +114,7 @@ reproducible.
 
 ## 3. Flujo de una predicción
 
-1. El usuario completa el formulario y pulsa **Clasificar solicitud**.
+1. El usuario elige un ejemplo rápido o completa el formulario y pulsa **Analizar viabilidad**.
 2. La app normaliza el texto con la misma función que la extracción
    (`html.unescape`, elimina etiquetas, colapsa espacios, minúsculas).
 3. Construye un `DataFrame` de una fila con las 4 columnas exactas:

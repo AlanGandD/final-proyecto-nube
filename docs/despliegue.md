@@ -39,10 +39,10 @@ streamlit run app.py
 
 Abre <http://localhost:8501>. Prueba:
 
-1. Un ejemplo del sidebar y **Clasificar solicitud**.
-2. La pestaña **Explorador de datos** y sus filtros.
-3. La pestaña **Modelo y métricas**.
-4. La recomendación de Groq (debe aparecer el modelo activo en el sidebar).
+1. Un ejemplo rápido y **Analizar viabilidad**.
+2. La pestaña **Explorar Datos (IMPI)** y sus filtros.
+3. La pestaña **Modelo y Métricas**.
+4. La recomendación de Groq (el modelo activo aparece en el sidebar).
 
 Si la app no encuentra la clave, la predicción funciona pero la sección de IA muestra
 un aviso. Es el comportamiento esperado.
@@ -115,13 +115,13 @@ también acepta la variable de entorno `GROQ_API_KEY`.
 
 Haz una prueba de humo en la URL pública:
 
-1. La página carga con el tema oscuro y el sidebar muestra **“Conectado · N modelos de chat”**.
-2. El ejemplo **Patente de ingeniería (2015)** devuelve **Otorgada** con probabilidad
+1. La página carga con el tema claro editorial y el sidebar inicia colapsado; al abrirlo muestra el estado de Groq.
+2. El ejemplo **Caso 1 · Ingeniería (2015)** devuelve **Otorgada** con probabilidad
    alta.
-3. El ejemplo **Solicitud no otorgada (2018)** devuelve **No otorgada**.
-4. La pestaña **Explorador de datos** muestra 3,004 solicitudes y los filtros
+3. El ejemplo **Caso 2 · Química (2018)** devuelve **No otorgada**.
+4. La pestaña **Explorar Datos (IMPI)** muestra 3,004 solicitudes y los filtros
    responden.
-5. La pestaña **Modelo y métricas** muestra accuracy 99.6% y la matriz de confusión.
+5. La pestaña **Modelo y Métricas** muestra accuracy 99.6% y la matriz de confusión.
 6. La recomendación de Groq aparece con el modelo activo y el botón de descarga JSON
    funciona.
 7. Si Groq falla, la predicción sigue visible y aparece un aviso (no un crash).

@@ -255,7 +255,7 @@ flowchart LR
 ```
 
 - **Datos/ML:** scripts reproducibles (`src/extraction.py`, `src/modeling.py`).
-- **Producto:** `app.py` con cuatro pestañas.
+- **Producto:** `app.py` con tres pestañas y un flujo guiado de evaluación.
 - **Producción:** solo se necesitan `models/*.pkl`, `metrics.json` y
   `data/eda_patentes.csv`; no se descarga el XML.
 - **Seguridad:** la clave de Groq vive en `st.secrets` o `GROQ_API_KEY`, nunca en el
@@ -269,13 +269,22 @@ Más detalle en [`arquitectura.md`](arquitectura.md).
 
 ## 7. Aplicación y experiencia de usuario
 
-### 7.1 Predicción
+La interfaz usa una paleta editorial clara: fondo alabastro (`#F7F8F6`), tarjetas
+blancas con borde sutil (`#E2E8E4`), acento verde salvia (`#527366`) y texto carbón
+(`#26322D`). El sidebar inicia colapsado y los avisos se muestran como tarjetas
+sobrias, sin degradados oscuros ni alertas saturadas.
 
-- Formulario con año, sección, tipo de solicitante, título y resumen.
-- Validación de título obligatorio.
-- Tarjetas `st.metric`: estado, probabilidad y confianza.
-- Gráfica de barras por clase.
-- Tarjeta interpretativa de la clase.
+### 7.1 Evaluar Solicitud
+
+- Flujo guiado en tres pasos visibles: ejemplo, datos y diagnóstico.
+- Tres botones discretos de ejemplos rápidos que rellenan el formulario con
+  `st.session_state`.
+- Formulario compacto en cuadrícula 2x2 con año, sección, tipo de solicitante y
+  título; el resumen técnico queda en un expander opcional.
+- Botón principal **Analizar viabilidad** en verde salvia.
+- Panel de diagnóstico con indicador minimalista de color, dos tarjetas `st.metric`
+  (probabilidad de otorgada y de no otorgada), gráfica de barras horizontal y
+  confianza.
 - **Sensibilidad al año:** línea con la probabilidad de otorgamiento para cada año
   (2005–2022), con una regla en el año seleccionado.
 - **Recomendación con Groq:** enfoque seleccionable (comercialización, financiamiento,
@@ -283,7 +292,7 @@ Más detalle en [`arquitectura.md`](arquitectura.md).
 - **Reporte JSON** descargable con entradas, predicción, probabilidades y
   recomendación.
 
-### 7.2 Explorador de datos
+### 7.2 Explorar Datos (IMPI)
 
 - KPIs: total, otorgadas-caducas, no otorgadas, periodo.
 - Filtros por año, sección, tipo de solicitante y estado.
@@ -292,7 +301,7 @@ Más detalle en [`arquitectura.md`](arquitectura.md).
 - Mapa de calor de composición por sección.
 - Tabla de muestras filtradas y descarga CSV.
 
-### 7.3 Ficha del modelo
+### 7.3 Modelo y Métricas
 
 - Accuracy, balanced accuracy, CV accuracy y CV balanced accuracy.
 - Comparación Random Forest vs. Gradient Boosting.
@@ -300,13 +309,8 @@ Más detalle en [`arquitectura.md`](arquitectura.md).
 - Importancia de variables.
 - Tabla de ablación.
 - Nota sobre el criterio ≥ 0.80.
-
-### 7.4 Metodología
-
-- Fuente, variables, clases y conteos.
-- Explicación de por qué el modelo es binario.
-- Limitaciones y ética.
-- Equipo, enlaces y comandos de ejecución/despliegue.
+- Expander final con metodología, limitaciones, equipo, enlaces y comandos de
+  ejecución/despliegue.
 
 ---
 

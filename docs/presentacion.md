@@ -121,26 +121,27 @@ dato, no del modelo, y la app la hace visible con la gráfica de sensibilidad al
 > “Esta es PatentePredict, la app que construí con Streamlit. Consume el modelo que
 > entrenó Alan y agrega la capa de producto e IA.”
 
-**Demo 1: predicción (45 s)**
+**Demo 1: evaluación (45 s)**
 
-1. En el sidebar, pulsa **Patente de ingeniería (2015)**.
-2. Pulsa **Clasificar solicitud**.
-3. Señala las tarjetas:
-   - **Estado probable:** Otorgada.
-   - **Probabilidad:** 91.3%.
+1. Pulsa el ejemplo **Caso 1 · Ingeniería (2015)**.
+2. Pulsa **Analizar viabilidad**.
+3. Señala el panel:
+   - Indicador verde y **Alta probabilidad de otorgamiento**.
+   - **Prob. otorgada:** 91.3%.
+   - **Prob. no otorgada:** 8.7%.
    - **Confianza:** Alta.
-4. Abre **“Sensibilidad al año”**:
+4. Abre **Sensibilidad al año**:
    > “Aquí mostramos transparencia: si la misma invención se hubiera presentado en
    > 2018, la probabilidad cambia. El año es el predictor dominante; no lo escondemos.”
-5. Pulsa **Solicitud no otorgada (2018)** y clasifica:
-   - **Estado probable:** No otorgada.
-   - **Probabilidad:** 99.8%.
+5. Pulsa **Caso 2 · Química (2018)** y analiza:
+   - **Probabilidad de no otorgada:** alta.
+   - Indicador ámbar.
    > “La app aclara que ‘no otorgada’ agrupa abandonadas, desistidas, desechadas,
    > retiradas y negadas; el dataset no separa la causa.”
 
 **Demo 2: explorador (15 s)**
 
-1. Abre **Explorador de datos**.
+1. Abre **Explorar Datos (IMPI)**.
 2. Mueve el filtro de año o selecciona una sección.
 3. Señala los KPIs y la gráfica anual:
    > “3,004 fichas limpias. Se ve el hallazgo: las no otorgadas se concentran en
@@ -148,7 +149,7 @@ dato, no del modelo, y la app la hace visible con la gráfica de sensibilidad al
 
 **Demo 3: ficha del modelo (10 s)**
 
-1. Abre **Modelo y métricas**.
+1. Abre **Modelo y Métricas**.
 2. Señala accuracy 99.6%, balanced accuracy 99.0% y la matriz de confusión.
 3. Señala la importancia de variables:
    > “El año pesa ~90%; por eso la app advierte que es orientación, no un dictamen.”
@@ -159,10 +160,11 @@ dato, no del modelo, y la app la hace visible con la gráfica de sensibilidad al
 
 **Demo 4: recomendación con Groq (30 s)**
 
-1. Vuelve a **Predicción**.
-2. En **“Recomendación estratégica con IA”**, elige un enfoque, por ejemplo
-   **“Ruta de comercialización y licenciamiento”**.
-3. Pulsa **Generar recomendación con IA** (o espera la generación automática).
+1. Vuelve a **Evaluar Solicitud**.
+2. En **Recomendación estratégica**, elige un enfoque, por ejemplo
+   **Ruta de comercialización y licenciamiento**.
+3. La recomendación se genera automáticamente; si desactivas esa opción en el
+   sidebar, usa el botón **Generar recomendación con IA**.
 4. Lee en voz alta 2–3 viñetas:
    - Diagnóstico.
    - Ruta de acción (3 pasos).
@@ -204,10 +206,10 @@ dato, no del modelo, y la app la hace visible con la gráfica de sensibilidad al
 ## Checklist previo a la exposición
 
 - [ ] App corriendo en local o en Cloud y probada 5 minutos antes.
-- [ ] Ejemplos del sidebar funcionando.
+- [ ] Ejemplos rápidos funcionando.
 - [ ] Clave de Groq activa y modelo visible en el sidebar.
 - [ ] Una recomendación ya generada como respaldo (captura o pestaña abierta).
-- [ ] Pestañas **Explorador** y **Modelo** probadas.
+- [ ] Pestañas **Explorar Datos (IMPI)** y **Modelo y Métricas** probadas.
 - [ ] URL pública y repositorio a mano.
 - [ ] Cronómetro: 4 minutos.
 

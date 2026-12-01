@@ -669,7 +669,7 @@ def build_manual() -> None:
             "Fuente: catálogo de patentes de uso libre e invenciones del dominio público del IMPI.",
             "Dataset: 3,004 fichas limpias; 2,781 con IPC se usan para entrenar.",
             "Variables: año de solicitud, sección técnica, tipo de solicitante y texto del título más resumen.",
-            "Producto: app Streamlit con predicción, explorador, ficha del modelo y metodología.",
+            "Producto: app Streamlit con tres pestañas y un flujo guiado de evaluación.",
             "IA generativa: Groq detecta el modelo de chat activo, hace fallback y aplica reglas anti-inyección.",
             "Despliegue: Streamlit Community Cloud con Python 3.12 y secretos fuera del repositorio.",
         ],
@@ -702,8 +702,8 @@ def build_manual() -> None:
             "Crea el entorno virtual e instala las dependencias de requirements.txt.",
             "Copia .streamlit/secrets.toml.example a .streamlit/secrets.toml y coloca la clave de Groq.",
             "Ejecuta streamlit run app.py y abre http://localhost:8501.",
-            "Prueba un ejemplo del sidebar o completa el formulario y pulsa Clasificar solicitud.",
-            "Revisa la predicción, la confianza, la sensibilidad al año y la recomendación generada con Groq.",
+            "Pulsa un ejemplo rápido o completa el formulario 2x2 y pulsa Analizar viabilidad.",
+            "Revisa el estado probable, las dos probabilidades, la confianza y la recomendación generada con Groq.",
         ],
     )
     add_code(
@@ -721,12 +721,11 @@ streamlit run app.py""",
         document,
         ["Pestaña", "Uso principal", "Resultado esperado"],
         [
-            ["Predicción", "Clasificar una solicitud y generar una ruta de acción.", "Clase, probabilidad, confianza, gráfica, sensibilidad y JSON."],
-            ["Explorador de datos", "Filtrar el catálogo por año, sección, solicitante y estado.", "KPIs, gráficas, tabla y descarga CSV."],
-            ["Modelo y métricas", "Revisar el desempeño y las limitaciones.", "Accuracy, matriz de confusión, importancia y ablación."],
-            ["Metodología", "Consultar fuente, variables, equipo y comandos.", "Contexto académico y enlaces de reproducción."],
+            ["Evaluar Solicitud", "Elegir un ejemplo, capturar los datos y analizar la viabilidad.", "Estado probable, dos probabilidades, gráfica y recomendación de Groq."],
+            ["Explorar Datos (IMPI)", "Filtrar el catálogo por año, sección, solicitante y estado.", "KPIs, gráficas, tabla y descarga CSV."],
+            ["Modelo y Métricas", "Revisar el desempeño, las limitaciones y la metodología.", "Accuracy, matriz de confusión, importancia, ablación y expander de metodología."],
         ],
-        widths=[1.3, 3.0, 2.7],
+        widths=[1.5, 2.8, 2.7],
     )
     add_note(
         document,
@@ -821,12 +820,12 @@ streamlit run app.py""",
     add_numbered(
         document,
         [
-            "El usuario completa el formulario y pulsa Clasificar solicitud.",
+            "El usuario elige un ejemplo rápido o completa el formulario y pulsa Analizar viabilidad.",
             "La app normaliza el texto con la misma lógica de la extracción.",
             "Se construye un DataFrame de una fila con las cuatro columnas del modelo.",
             "El pipeline devuelve la clase y las probabilidades; el encoder recupera el nombre.",
-            "La app muestra tarjetas, gráfica de barras y una tarjeta interpretativa.",
-            "Se calcula la sensibilidad al año y se muestra la limitación de forma explícita.",
+            "La app muestra el indicador de estado, dos métricas y una gráfica de barras horizontal.",
+            "La sensibilidad al año queda en un expander y hace visible la limitación del dato.",
             "Si hay clave de Groq, se construye el prompt y se consulta el modelo activo.",
             "El usuario puede descargar un reporte JSON con entradas, predicción y recomendación.",
         ],
@@ -982,21 +981,35 @@ streamlit run app.py""",
         "cachean con st.cache_data. La predicción se guarda en st.session_state para que no se "
         "pierda al cambiar de pestaña o generar la recomendación.",
     )
+    add_paragraph(
+        document,
+        "El diseño es editorial y sobrio: fondo alabastro (#F7F8F6), tarjetas blancas con borde "
+        "sutil (#E2E8E4), acento verde salvia (#527366), texto carbón (#26322D) y sidebar colapsado "
+        "por defecto. No se usan degradados oscuros ni alertas saturadas; los avisos aparecen como "
+        "tarjetas discretas. La navegación se reduce a tres pestañas.",
+    )
     add_figure(document, IMG / "inicio.jpeg", "Figura 4. Pantalla inicial de PatentePredict.", width_cm=15.8)
-    add_heading(document, "7.2 Pestaña Predicción", level=2)
+    add_heading(document, "7.2 Pestaña Evaluar Solicitud", level=2)
+    add_paragraph(
+        document,
+        "La pestaña principal organiza el uso en tres pasos visibles. El Paso 1 ofrece tres "
+        "ejemplos rápidos que rellenan el formulario con st.session_state. El Paso 2 es un "
+        "formulario compacto en cuadrícula 2x2 con año, sección técnica, tipo de solicitante y "
+        "título; el resumen técnico queda dentro de un expander opcional. El botón principal se "
+        "llama Analizar viabilidad.",
+    )
     add_bullets(
         document,
         [
-            "Formulario con año, sección, tipo de solicitante, título y resumen.",
-            "Validación de título obligatorio y aviso cuando el año está fuera del rango principal.",
-            "Tarjetas con estado probable, probabilidad y confianza.",
-            "Gráfica de barras por clase y tarjeta interpretativa.",
-            "Sensibilidad al año con una línea por clase y una regla en el año seleccionado.",
-            "Recomendación con Groq y reporte JSON descargable.",
+            "Paso 1: tres botones discretos con casos de ingeniería, química y salud.",
+            "Paso 2: formulario 2x2, título obligatorio y aviso cuando el año está fuera del rango principal.",
+            "Paso 3: indicador minimalista verde o ámbar, dos métricas con las probabilidades y gráfica de barras horizontal.",
+            "Sensibilidad al año dentro de un expander, con una regla en el año seleccionado.",
+            "Recomendación con Groq debajo del diagnóstico y reporte JSON descargable.",
         ],
     )
-    add_figure(document, IMG / "prediccion.jpeg", "Figura 5. Resultado de una solicitud de 2015: Otorgada con 91.3% de probabilidad.", width_cm=15.8)
-    add_heading(document, "7.3 Pestaña Explorador", level=2)
+    add_figure(document, IMG / "prediccion.jpeg", "Figura 5. Diagnóstico de una solicitud de 2015: 91.3% de probabilidad de otorgamiento.", width_cm=15.8)
+    add_heading(document, "7.3 Pestaña Explorar Datos (IMPI)", level=2)
     add_paragraph(
         document,
         "El explorador permite filtrar por año, sección técnica, tipo de solicitante y estado. "
@@ -1004,19 +1017,14 @@ streamlit run app.py""",
         "de solicitante, mapa de calor de composición, tabla de muestras y descarga CSV. Es útil "
         "para explicar el hallazgo de cohortes y para que el usuario explore el catálogo.",
     )
-    add_heading(document, "7.4 Pestaña Modelo y métricas", level=2)
+    add_heading(document, "7.4 Pestaña Modelo y Métricas", level=2)
     add_paragraph(
         document,
         "Presenta accuracy, balanced accuracy, validación cruzada, comparación de modelos, matriz "
-        "de confusión, reporte por clase, importancia de variables y tabla de ablación. También "
-        "incluye una lectura honesta de la dominancia del año.",
-    )
-    add_heading(document, "7.5 Pestaña Metodología", level=2)
-    add_paragraph(
-        document,
-        "Resume fuente, variables, clases, limitaciones, equipo, enlaces, comandos de ejecución y "
-        "despliegue. Es la sección que permite reproducir el proyecto sin depender de explicaciones "
-        "externas.",
+        "de confusión, reporte por clase, importancia de variables y tabla de ablación. Al final, "
+        "un expander concentra la metodología: fuente, variables, clases, limitaciones, equipo, "
+        "enlaces y comandos de ejecución y despliegue. Así se conserva el contexto académico sin "
+        "añadir una cuarta pestaña.",
     )
 
     # 8. Groq
@@ -1100,9 +1108,9 @@ streamlit run app.py""",
     add_bullets(
         document,
         [
-            "La página carga con el tema oscuro y el sidebar muestra el estado de Groq.",
-            "El ejemplo de 2015 devuelve Otorgada con probabilidad alta.",
-            "El ejemplo de 2018 devuelve No otorgada.",
+            "La página carga con el tema claro editorial y el sidebar inicia colapsado; al abrirlo muestra el estado de Groq.",
+            "El ejemplo Caso 1 de 2015 devuelve Otorgada con probabilidad alta.",
+            "El ejemplo Caso 2 de 2018 devuelve No otorgada.",
             "El explorador muestra 3,004 fichas y los filtros responden.",
             "La ficha del modelo muestra accuracy 99.6% y la matriz de confusión.",
             "La recomendación de Groq aparece y el JSON se descarga correctamente.",
@@ -1131,11 +1139,11 @@ streamlit run app.py""",
         ["Verificación", "Resultado"],
         [
             ["pytest -q", "8 pruebas aprobadas."],
-            ["Streamlit AppTest", "0 excepciones; 4 pestañas y 8 métricas visibles."],
-            ["Predicción 2015", "Otorgada, 91.3% de probabilidad."],
-            ["Predicción 2018", "No otorgada, 99.8% de probabilidad."],
+            ["Streamlit AppTest", "0 excepciones; 3 pestañas visibles."],
+            ["Flujo guiado", "Ejemplo 2015 + Analizar viabilidad: 91.3% otorgada y 8.7% no otorgada."],
+            ["Predicción 2018", "No otorgada, probabilidad alta."],
             ["Groq", "Recomendación generada con openai/gpt-oss-120b."],
-            ["Navegador", "Explorador, modelo y metodología verificados."],
+            ["Navegador", "Evaluación, explorador, modelo y metodología verificados."],
         ],
         widths=[2.1, 4.9],
     )
@@ -1150,7 +1158,7 @@ streamlit run app.py""",
         document,
         [
             "Accuracy del modelo mayor o igual a 0.80: cumplido con 0.996.",
-            "La app arranca sin excepciones y muestra las cuatro pestañas.",
+            "La app arranca sin excepciones y muestra las tres pestañas.",
             "El modelo devuelve probabilidades que suman 1.0.",
             "La app funciona sin Groq, degradando solo la recomendación.",
             "La clave nunca se versiona.",
@@ -1218,7 +1226,7 @@ git push origin main""",
             "Revisar que .streamlit/secrets.toml siga ignorado.",
             "Versionar cualquier cambio de modelo junto con metrics.json.",
             "Regenerar data/eda_patentes.csv si cambia el catálogo.",
-            "Probar los ejemplos del sidebar después de reentrenar.",
+            "Probar los ejemplos rápidos después de reentrenar.",
             "Documentar cambios de dependencias y de modelos de Groq.",
         ],
     )

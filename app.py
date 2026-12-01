@@ -50,7 +50,7 @@ EDA_PATH = ROOT / "data" / "eda_patentes.csv"
 st.set_page_config(
     page_title="PatentePredict · ISOF CLASS",
     layout="wide",
-    initial_sidebar_state="expanded",
+    initial_sidebar_state="collapsed",
 )
 
 SECTORES = [
@@ -70,7 +70,7 @@ CLASES = {
     "Otorgada-caduca": {
         "titulo": "Otorgada (caduca)",
         "corto": "Otorgada",
-        "color": "#34d399",
+        "color": "#6B8E7E",
         "descripcion": (
             "La solicitud fue concedida. La patente ya no está vigente porque "
             "caducó por falta de pago de anualidades o por término de vigencia."
@@ -79,7 +79,7 @@ CLASES = {
     "No otorgada": {
         "titulo": "No otorgada (abandonada o negada)",
         "corto": "No otorgada",
-        "color": "#fbbf24",
+        "color": "#B7A99A",
         "descripcion": (
             "El registro agrupa solicitudes abandonadas, desistidas, desechadas, "
             "retiradas o con concesión negada. El dataset del IMPI no separa esas "
@@ -94,6 +94,44 @@ FOCOS_IA = {
     "Impacto social y transferencia de conocimiento": "impacto social",
     "Riesgos legales y siguientes pasos ante el IMPI": "riesgos legales y trámites",
 }
+
+EJEMPLOS = [
+    {
+        "etiqueta": "Caso 1 · Ingeniería (2015)",
+        "anio": 2015,
+        "sector": "Ingeniería/física/electricidad",
+        "tipo": "Empresa",
+        "titulo": "Sistema de control automático para procesos industriales",
+        "resumen": (
+            "La invención se refiere a un sistema de control y monitoreo de variables "
+            "de proceso para plantas industriales, con sensores y una unidad de control "
+            "configurada para ajustar automáticamente los parámetros de operación."
+        ),
+    },
+    {
+        "etiqueta": "Caso 2 · Química (2018)",
+        "anio": 2018,
+        "sector": "Química/materiales",
+        "tipo": "Persona física",
+        "titulo": "Composición adhesiva de base acuosa para aplicaciones industriales",
+        "resumen": (
+            "Composición adhesiva que comprende un polímero acrílico, un agente "
+            "espesante y un conservador, útil para unir sustratos celulósicos y "
+            "poliméricos."
+        ),
+    },
+    {
+        "etiqueta": "Caso 3 · Salud (2020)",
+        "anio": 2020,
+        "sector": "Salud",
+        "tipo": "Institución / Universidad",
+        "titulo": "Formulación farmacéutica de liberación controlada para administración oral",
+        "resumen": (
+            "Formulación que comprende un principio activo y una matriz polimérica para "
+            "modular la liberación del fármaco en el tracto gastrointestinal."
+        ),
+    },
+]
 
 MODELOS_PREFERIDOS = [
     "openai/gpt-oss-120b",
@@ -126,108 +164,191 @@ def inyectar_css() -> None:
         """
         <style>
         :root {
-            --pp-bg: #0b0d14;
-            --pp-card: #141724;
-            --pp-border: #23283b;
-            --pp-text: #e2e8f0;
-            --pp-muted: #94a3b8;
-            --pp-purple: #8b5cf6;
-            --pp-blue: #60a5fa;
-            --pp-green: #34d399;
-            --pp-amber: #fbbf24;
+            --pp-bg: #F7F8F6;
+            --pp-surface: #FFFFFF;
+            --pp-soft: #EDF1EE;
+            --pp-border: #E2E8E4;
+            --pp-text: #26322D;
+            --pp-muted: #66756E;
+            --pp-sage: #527366;
+            --pp-sage-soft: #6B8E7E;
+            --pp-stone: #B7A99A;
         }
-        .stApp {
-            background:
-                radial-gradient(1200px 600px at 15% -10%, rgba(139,92,246,.16), transparent 60%),
-                radial-gradient(900px 500px at 90% 0%, rgba(59,130,246,.12), transparent 55%),
-                var(--pp-bg);
+        html, body, .stApp {
+            font-family: "Inter", "Avenir Next", "Segoe UI", sans-serif;
+            color: var(--pp-text);
         }
-        .block-container { padding-top: 1.4rem; padding-bottom: 2.5rem; max-width: 1220px; }
+        .stApp { background: var(--pp-bg); }
+        .block-container {
+            padding-top: 1.9rem;
+            padding-bottom: 2rem;
+            max-width: 1180px;
+        }
+        [data-testid="stHeader"] { background: transparent; }
+        [data-testid="stSidebar"] {
+            background: var(--pp-soft);
+            border-right: 1px solid var(--pp-border);
+        }
+        [data-testid="stSidebar"] .block-container { padding-top: 1.4rem; }
+
+        h1, h2, h3, h4, h5 {
+            color: var(--pp-text);
+            font-weight: 600;
+            letter-spacing: -0.01em;
+        }
+        h2 { font-size: 1.35rem; }
+        h3 { font-size: 1.08rem; }
+        h4 { font-size: 0.98rem; }
+        p, li { line-height: 1.55; }
+        code { color: var(--pp-sage); background: var(--pp-soft); }
 
         .pp-hero {
-            background: linear-gradient(135deg, rgba(139,92,246,.18), rgba(59,130,246,.10));
-            border: 1px solid var(--pp-border);
-            border-radius: 20px;
-            padding: 26px 30px 24px;
-            margin-bottom: 18px;
-            position: relative;
-            overflow: hidden;
+            padding: 0.2rem 0 1.25rem;
+            margin-bottom: 0.35rem;
+            border-bottom: 1px solid var(--pp-border);
         }
-        .pp-hero::before {
-            content: "";
-            position: absolute; inset: 0 0 auto 0; height: 4px;
-            background: linear-gradient(135deg, #8b5cf6, #6366f1, #3b82f6);
+        .pp-kicker {
+            color: var(--pp-sage);
+            font-size: 0.72rem;
+            font-weight: 700;
+            letter-spacing: 0.15em;
+            text-transform: uppercase;
         }
         .pp-hero h1 {
-            font-size: 2.35rem; line-height: 1.1; margin: 10px 0 8px;
-            font-weight: 800; letter-spacing: -0.02em;
-            background: linear-gradient(100deg, #ffffff 10%, #c4b5fd 55%, #93c5fd 100%);
-            -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+            margin: 0.45rem 0 0.55rem;
+            font-size: 2.15rem;
+            line-height: 1.15;
+            font-weight: 600;
         }
-        .pp-hero p { color: var(--pp-muted); margin: 0; max-width: 900px; font-size: 1rem; }
-        .pp-badge {
-            display: inline-block; padding: 5px 12px; border-radius: 999px;
-            font-size: .74rem; font-weight: 800; letter-spacing: .06em;
-            text-transform: uppercase; margin-right: 6px;
-            background: rgba(192,132,252,.16); color: #d8b4fe;
-            border: 1px solid rgba(192,132,252,.40);
+        .pp-hero p {
+            color: var(--pp-muted);
+            margin: 0;
+            max-width: 760px;
+            font-size: 0.98rem;
         }
-        .pp-badge.green { background: rgba(52,211,153,.14); color: #6ee7b7; border-color: rgba(52,211,153,.38); }
-        .pp-badge.amber { background: rgba(251,191,36,.14); color: #fcd34d; border-color: rgba(251,191,36,.38); }
-        .pp-badge.blue  { background: rgba(96,165,250,.14); color: #93c5fd; border-color: rgba(96,165,250,.38); }
 
-        .pp-card {
-            background: var(--pp-card); border: 1px solid var(--pp-border);
-            border-radius: 16px; padding: 18px 20px; height: 100%;
+        .pp-card, .pp-ai-card, .pp-note, .pp-empty {
+            background: var(--pp-surface);
+            border: 1px solid var(--pp-border);
+            border-left: 3px solid var(--pp-sage);
+            border-radius: 12px;
+            padding: 1rem 1.15rem;
         }
-        .pp-card h4 { margin: 0 0 6px; font-size: 1rem; color: #fff; }
-        .pp-card p { margin: 0; color: var(--pp-muted); font-size: .9rem; }
-        .pp-card .pp-num { font-size: .72rem; font-weight: 800; color: #a78bfa; letter-spacing: .12em; }
+        .pp-card h4, .pp-ai-card h4 { margin: 0 0 0.35rem; font-size: 0.98rem; }
+        .pp-card p, .pp-ai-card p { margin: 0; color: var(--pp-muted); font-size: 0.9rem; }
+        .pp-note { color: var(--pp-text); font-size: 0.88rem; }
+        .pp-note strong { color: var(--pp-text); }
+        [data-testid="stMarkdownContainer"] h2 {
+            font-size: 1.02rem;
+            margin: 0.85rem 0 0.28rem;
+        }
+        [data-testid="stMarkdownContainer"] h3 {
+            font-size: 0.95rem;
+            margin: 0.7rem 0 0.2rem;
+        }
+        .pp-muted { color: var(--pp-muted); font-size: 0.84rem; }
+        .pp-small { color: var(--pp-muted); font-size: 0.8rem; }
+        .pp-ai-card { margin: 0.35rem 0 0.5rem; }
 
-        .pp-ai-card {
-            background: linear-gradient(135deg, rgba(139,92,246,.12), rgba(20,23,36,.85));
-            border: 1px solid rgba(139,92,246,.35);
-            border-left: 4px solid var(--pp-purple);
-            border-radius: 14px; padding: 18px 20px; margin-top: 8px;
+        .pp-status {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            margin: 0.1rem 0 0.55rem;
+            color: var(--pp-text);
+            font-size: 1.02rem;
+            font-weight: 600;
         }
-        .pp-ai-card h4 { margin: 0 0 8px; color: #ddd6fe; }
-
-        .pp-note {
-            background: rgba(251,191,36,.08); border: 1px solid rgba(251,191,36,.30);
-            border-radius: 12px; padding: 12px 16px; color: #fde68a; font-size: .9rem;
+        .pp-dot {
+            width: 0.62rem;
+            height: 0.62rem;
+            border-radius: 999px;
+            background: var(--pp-sage-soft);
+            box-shadow: 0 0 0 4px rgba(82, 115, 102, 0.12);
+            flex: 0 0 auto;
         }
-        .pp-ok {
-            background: rgba(52,211,153,.08); border: 1px solid rgba(52,211,153,.30);
-            border-radius: 12px; padding: 12px 16px; color: #bbf7d0; font-size: .9rem;
+        .pp-dot.warn {
+            background: var(--pp-stone);
+            box-shadow: 0 0 0 4px rgba(183, 169, 154, 0.16);
         }
-        .pp-muted { color: var(--pp-muted); font-size: .85rem; }
-        .pp-kicker { color: #a78bfa; font-size: .74rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; }
 
         div[data-testid="stMetric"] {
-            background: var(--pp-card); border: 1px solid var(--pp-border);
-            border-radius: 14px; padding: 12px 16px;
+            background: var(--pp-surface);
+            border: 1px solid var(--pp-border);
+            border-radius: 10px;
+            padding: 0.75rem 0.95rem;
         }
-        div[data-testid="stMetricLabel"] { color: var(--pp-muted); font-size: .78rem; }
-        div[data-testid="stMetricValue"] { color: #fff; font-size: 1.45rem; line-height: 1.25; }
+        div[data-testid="stMetricLabel"] { color: var(--pp-muted); font-size: 0.76rem; }
+        div[data-testid="stMetricValue"] { color: var(--pp-text); font-size: 1.4rem; line-height: 1.25; }
         div[data-testid="stMetric"] { min-width: 0; overflow: visible; }
 
-        .stTabs [data-baseweb="tab-list"] { gap: 8px; flex-wrap: wrap; }
+        .st-key-panel_formulario, .st-key-panel_diagnostico {
+            background: var(--pp-surface);
+            border: 1px solid var(--pp-border) !important;
+            border-left: 3px solid var(--pp-sage) !important;
+            border-radius: 12px;
+        }
+        div[data-testid="stForm"] { border: none; padding: 0; }
+        div[data-testid="stExpander"] {
+            background: var(--pp-surface);
+            border: 1px solid var(--pp-border);
+            border-radius: 10px;
+        }
+        div[data-testid="stAlert"] {
+            background: var(--pp-surface);
+            border: 1px solid var(--pp-border);
+            border-left: 3px solid var(--pp-sage);
+            color: var(--pp-text);
+        }
+
+        .stTabs [data-baseweb="tab-list"] {
+            gap: 1.35rem;
+            border-bottom: 1px solid var(--pp-border);
+        }
         .stTabs [data-baseweb="tab"] {
-            background: var(--pp-card); border: 1px solid var(--pp-border);
-            border-radius: 10px; padding: 8px 16px; color: var(--pp-muted);
+            background: transparent;
+            border: none;
+            border-radius: 0;
+            padding: 0.55rem 0.1rem;
+            color: var(--pp-muted);
+            font-weight: 500;
         }
         .stTabs [aria-selected="true"] {
-            background: linear-gradient(135deg, rgba(139,92,246,.85), rgba(59,130,246,.85));
-            color: #fff; border-color: transparent;
+            color: var(--pp-text);
+            border-bottom: 2px solid var(--pp-sage);
         }
         .stTabs [data-baseweb="tab-highlight"] { background: transparent; }
 
+        .stButton > button, .stFormSubmitButton > button {
+            border-radius: 8px;
+            border: 1px solid var(--pp-border);
+            background: var(--pp-surface);
+            color: var(--pp-text);
+            font-weight: 500;
+            box-shadow: none;
+            min-height: 2.45rem;
+        }
+        .stButton > button:hover, .stFormSubmitButton > button:hover {
+            border-color: var(--pp-sage);
+            color: var(--pp-sage);
+        }
         .stButton > button[kind="primary"], .stFormSubmitButton > button {
-            background: linear-gradient(135deg, #8b5cf6, #6366f1 55%, #3b82f6);
-            border: none; color: white; font-weight: 700;
+            background: var(--pp-sage);
+            border-color: var(--pp-sage);
+            color: #FFFFFF;
+            font-weight: 600;
         }
         .stButton > button[kind="primary"]:hover, .stFormSubmitButton > button:hover {
-            filter: brightness(1.08);
+            background: #466457;
+            border-color: #466457;
+            color: #FFFFFF;
+        }
+        .stDownloadButton > button {
+            border-radius: 8px;
+            border: 1px solid var(--pp-border);
+            background: var(--pp-surface);
+            color: var(--pp-text);
+            box-shadow: none;
         }
         footer { visibility: hidden; }
         #MainMenu { visibility: hidden; }
@@ -253,10 +374,11 @@ def cargar_artefactos():
         if not p.exists()
     ]
     if faltantes:
-        st.error(
-            "Faltan artefactos del modelo: "
+        st.markdown(
+            '<div class="pp-note">Faltan artefactos del modelo: '
             + ", ".join(faltantes)
-            + ". Ejecuta `python src/modeling.py` antes de abrir la app."
+            + ". Ejecuta <code>python src/modeling.py</code> antes de abrir la app.</div>",
+            unsafe_allow_html=True,
         )
         st.stop()
 
@@ -478,14 +600,16 @@ def generar_recomendacion(
 
 def renderizar_recomendacion(resultado: dict) -> None:
     if resultado.get("error"):
-        st.warning(
-            "No se pudo generar la recomendación con IA. "
-            "La predicción del modelo sigue siendo válida.\n\n"
-            f"Detalle: {resultado['error']}"
+        st.markdown(
+            '<div class="pp-note">No se pudo generar la recomendación con IA. '
+            "La predicción del modelo sigue siendo válida.</div>",
+            unsafe_allow_html=True,
         )
+        with st.expander("Detalle técnico del error", expanded=False):
+            st.caption(resultado["error"])
         return
     st.markdown(
-        f'<div class="pp-ai-card"><h4>Recomendación estratégica generada con Groq</h4>'
+        f'<div class="pp-ai-card"><h4>Recomendación estratégica con Groq</h4>'
         f'<div class="pp-muted">Modelo activo: <code>{resultado.get("modelo", "—")}</code></div>'
         f"</div>",
         unsafe_allow_html=True,
@@ -496,9 +620,11 @@ def renderizar_recomendacion(resultado: dict) -> None:
 def bloque_groq(payload: dict, pred_id: str, api_key: str, modelo: str, foco: str) -> None:
     """Genera (o recupera) la recomendación de IA para la predicción actual."""
     if not api_key or not modelo:
-        st.info(
-            "Configura `GROQ_API_KEY` en `.streamlit/secrets.toml` (local) o en los "
-            "secrets de Streamlit Cloud para activar las recomendaciones con IA."
+        st.markdown(
+            '<div class="pp-note">La recomendación con IA está desactivada. '
+            "Agrega <code>GROQ_API_KEY</code> en <code>.streamlit/secrets.toml</code> "
+            "o en los secrets de Streamlit Cloud. La predicción del modelo no depende de Groq.</div>",
+            unsafe_allow_html=True,
         )
         return
 
@@ -535,15 +661,12 @@ def hero() -> None:
     st.markdown(
         """
         <div class="pp-hero">
-            <span class="pp-badge">ISOF CLASS</span>
-            <span class="pp-badge green">Proyecto final</span>
-            <span class="pp-badge blue">datos.gob.mx · IMPI</span>
-            <span class="pp-badge amber">Streamlit + Groq</span>
-            <h1>PatentePredict</h1>
+            <div class="pp-kicker">PatentePredict · ISOF CLASS</div>
+            <h1>Evaluación de viabilidad de patentes</h1>
             <p>
-                Clasifica el estado probable de una solicitud de patente
-                (<strong>otorgada</strong> vs. <strong>no otorgada</strong>) y genera una
-                ruta de acción para inventores con machine learning e IA generativa.
+                Una lectura simple del estado probable de una solicitud a partir de
+                datos abiertos del IMPI. El resultado orienta la decisión; no es un
+                dictamen legal.
             </p>
         </div>
         """,
@@ -564,26 +687,41 @@ def grafica_barras_proba(probabilidades: dict) -> alt.LayerChart:
             "Clase": CLASES.get(clase, {}).get("corto", clase),
             "Detalle": CLASES.get(clase, {}).get("titulo", clase),
             "Probabilidad": valor,
-            "color": CLASES.get(clase, {}).get("color", "#8b5cf6"),
         }
         for clase, valor in probabilidades.items()
     ]
     df = pd.DataFrame(filas)
     base = alt.Chart(df).encode(
-        x=alt.X("Probabilidad:Q", axis=alt.Axis(format="%"), scale=alt.Scale(domain=[0, 1])),
-        y=alt.Y("Clase:N", sort="-x", title=None),
+        x=alt.X(
+            "Probabilidad:Q",
+            axis=alt.Axis(format="%", title=None, labelColor="#66756E", domainColor="#E2E8E4"),
+            scale=alt.Scale(domain=[0, 1]),
+        ),
+        y=alt.Y(
+            "Clase:N",
+            sort="-x",
+            title=None,
+            axis=alt.Axis(labelColor="#26322D", domainColor="#E2E8E4"),
+        ),
     )
-    barras = base.mark_bar(cornerRadiusEnd=8, height=34).encode(
-        color=alt.Color("color:N", scale=None, legend=None),
+    barras = base.mark_bar(cornerRadiusEnd=6, height=28).encode(
+        color=alt.Color(
+            "Clase:N",
+            scale=alt.Scale(
+                domain=[CLASES["Otorgada-caduca"]["corto"], CLASES["No otorgada"]["corto"]],
+                range=["#6B8E7E", "#B7A99A"],
+            ),
+            legend=None,
+        ),
         tooltip=[
             alt.Tooltip("Detalle:N", title="Clase"),
-            alt.Tooltip("Probabilidad:Q", format=".2%"),
+            alt.Tooltip("Probabilidad:Q", format=".1%"),
         ],
     )
-    etiquetas = base.mark_text(align="left", dx=6, color="#e2e8f0", fontWeight=600).encode(
-        text=alt.Text("Probabilidad:Q", format=".2%")
+    etiquetas = base.mark_text(align="left", dx=7, color="#26322D", fontWeight=600).encode(
+        text=alt.Text("Probabilidad:Q", format=".1%")
     )
-    return (barras + etiquetas).properties(height=130)
+    return (barras + etiquetas).properties(height=140).configure_view(stroke=None)
 
 
 def grafica_sensibilidad(modelo, encoder, base: dict) -> alt.Chart:
@@ -625,22 +763,20 @@ def grafica_sensibilidad(modelo, encoder, base: dict) -> alt.Chart:
     )
     regla = (
         alt.Chart(pd.DataFrame({"Año": [base["anio"]]}))
-        .mark_rule(strokeDash=[5, 4], color="#c4b5fd")
+        .mark_rule(strokeDash=[5, 4], color="#527366")
         .encode(x="Año:O")
     )
-    return (lineas + regla).properties(height=260)
+    return (lineas + regla).properties(height=240)
 
 
 def kpi_fila(df: pd.DataFrame) -> None:
     total = len(df)
     otorgadas = int((df["estado"] == "Otorgada-caduca").sum())
     no_otorgadas = int((df["estado"] == "No otorgada").sum())
-    pct_otorgadas = otorgadas / total if total else 0
-    pct_no = no_otorgadas / total if total else 0
     col1, col2, col3, col4 = st.columns(4)
     col1.metric("Solicitudes", f"{total:,}")
-    col2.metric("Otorgadas-caducas", f"{otorgadas:,}", f"{pct_otorgadas:.1%}", delta_color="off")
-    col3.metric("No otorgadas", f"{no_otorgadas:,}", f"{pct_no:.1%}", delta_color="off")
+    col2.metric("Otorgadas-caducas", f"{otorgadas:,}")
+    col3.metric("No otorgadas", f"{no_otorgadas:,}")
     col4.metric(
         "Periodo",
         f"{int(df['anio_solicitud'].min())}–{int(df['anio_solicitud'].max())}"
@@ -652,224 +788,275 @@ def kpi_fila(df: pd.DataFrame) -> None:
 # ---------------------------------------------------------------------------
 # Pestañas
 # ---------------------------------------------------------------------------
-def tab_prediccion(modelo, encoder, metricas, api_key: str, modelo_chat: str, eda: pd.DataFrame) -> None:
-    st.markdown("### Clasifica una solicitud")
-    st.caption(
-        "Completa las 4 variables del modelo. El texto del título y el resumen es la "
-        "señal técnica; el año, la sección y el tipo de solicitante completan el contexto."
-    )
+def _cargar_ejemplo(ejemplo: dict) -> None:
+    """Rellena el formulario con un caso del catálogo."""
+    st.session_state["anio"] = int(ejemplo["anio"])
+    st.session_state["sector"] = ejemplo["sector"]
+    st.session_state["tipo_label"] = ejemplo["tipo"]
+    st.session_state["titulo"] = ejemplo["titulo"]
+    st.session_state["resumen"] = ejemplo["resumen"]
+    st.session_state.pop("prediccion", None)
+    st.session_state.pop("recomendacion", None)
 
-    col_form, col_res = st.columns([1.05, 0.95], gap="large")
+
+def tab_prediccion(modelo, encoder, metricas, api_key: str, modelo_chat: str, eda: pd.DataFrame) -> None:
+    st.session_state.setdefault("anio", 2019)
+    st.session_state.setdefault("sector", SECTORES[0])
+    st.session_state.setdefault("tipo_label", "Empresa")
+    st.session_state.setdefault("titulo", "")
+    st.session_state.setdefault("resumen", "")
+    st.session_state.setdefault("foco_label", list(FOCOS_IA.keys())[0])
+
+    st.markdown("#### Paso 1 · Elige un punto de partida")
+    st.caption("Carga un caso real o completa el formulario con tu propia solicitud.")
+    columnas_ejemplos = st.columns(3, gap="small")
+    for columna, ejemplo in zip(columnas_ejemplos, EJEMPLOS):
+        with columna:
+            st.button(
+                ejemplo["etiqueta"],
+                key=f"ejemplo_{ejemplo['anio']}_{ejemplo['sector']}",
+                width="stretch",
+                on_click=_cargar_ejemplo,
+                args=(ejemplo,),
+            )
+
+    st.write("")
+    col_form, col_res = st.columns([1.02, 0.98], gap="large")
 
     with col_form:
-        with st.form("form_prediccion", border=True):
-            st.markdown("#### 1 · Datos de la solicitud")
-            anio = st.slider(
-                "Año de solicitud",
-                min_value=2005,
-                max_value=2022,
-                value=2019,
-                step=1,
-                key="anio",
-                help="Año en que se presentó la solicitud. Es la variable con mayor peso en el modelo.",
-            )
-            sector = st.selectbox(
-                "Sección técnica",
-                SECTORES,
-                index=0,
-                key="sector",
-                help="Derivada de la subclase IPC del título/documento.",
-            )
-            tipo_label = st.selectbox(
-                "Tipo de solicitante",
-                list(TIPOS.keys()),
-                index=1,
-                key="tipo_label",
-            )
-            titulo = st.text_input(
-                "Título de la invención",
-                key="titulo",
-                placeholder="Ej. Sistema de control automático para procesos industriales",
-            )
-            resumen = st.text_area(
-                "Resumen técnico (opcional, recomendado)",
-                key="resumen",
-                height=120,
-                placeholder="Describe brevemente el problema, la solución y el sector de aplicación.",
-            )
-            enviado = st.form_submit_button(
-                "Clasificar solicitud",
-                type="primary",
-                width="stretch",
-            )
+        with st.container(border=True, key="panel_formulario"):
+            st.markdown("#### Paso 2 · Datos de la solicitud")
+            st.caption("Cuatro variables del modelo. Solo el título es obligatorio.")
 
-        if enviado:
-            if not titulo.strip():
-                st.error("Escribe al menos el título de la invención para clasificar.")
-            else:
-                entrada = construir_entrada(
-                    anio, sector, TIPOS[tipo_label], titulo, resumen
+            with st.form("form_prediccion", border=False):
+                fila_uno = st.columns(2, gap="small")
+                with fila_uno[0]:
+                    anio = st.number_input(
+                        "Año de solicitud",
+                        min_value=2005,
+                        max_value=2022,
+                        step=1,
+                        key="anio",
+                        help="Año en que se presentó la solicitud. Es la variable con mayor peso.",
+                    )
+                with fila_uno[1]:
+                    sector = st.selectbox(
+                        "Sección técnica",
+                        SECTORES,
+                        key="sector",
+                        help="Derivada de la subclase IPC del documento.",
+                    )
+
+                fila_dos = st.columns(2, gap="small")
+                with fila_dos[0]:
+                    tipo_label = st.selectbox(
+                        "Tipo de solicitante",
+                        list(TIPOS.keys()),
+                        key="tipo_label",
+                    )
+                with fila_dos[1]:
+                    titulo = st.text_input(
+                        "Título de la invención",
+                        key="titulo",
+                        placeholder="Ej. Sistema de control industrial",
+                    )
+
+                with st.expander("Resumen técnico (opcional)", expanded=False):
+                    resumen = st.text_area(
+                        "Resumen",
+                        key="resumen",
+                        height=110,
+                        label_visibility="collapsed",
+                        placeholder="Describe el problema, la solución y el sector de aplicación.",
+                    )
+
+                enviado = st.form_submit_button(
+                    "Analizar viabilidad",
+                    type="primary",
+                    width="stretch",
                 )
-                salida = predecir(modelo, encoder, entrada)
-                st.session_state["prediccion"] = {
-                    "id": uuid.uuid4().hex[:10],
-                    "anio": int(anio),
-                    "sector": sector,
-                    "tipo": TIPOS[tipo_label],
-                    "tipo_label": tipo_label,
-                    "titulo": titulo.strip(),
-                    "resumen": resumen.strip(),
-                    "texto": entrada.loc[0, "texto"],
-                    **salida,
-                    "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                }
-                st.session_state.pop("recomendacion", None)
 
-        st.divider()
-        st.markdown("#### 2 · ¿Cómo leer el resultado?")
-        st.markdown(
-            f'<div class="pp-note"><strong>Otorgada (caduca):</strong> '
-            f'{CLASES["Otorgada-caduca"]["descripcion"]}</div>',
-            unsafe_allow_html=True,
-        )
-        st.markdown(
-            f'<div class="pp-note" style="margin-top:8px;"><strong>No otorgada:</strong> '
-            f'{CLASES["No otorgada"]["descripcion"]}</div>',
-            unsafe_allow_html=True,
-        )
-        st.caption(
-            "El modelo es una orientación analítica. No sustituye la revisión de un "
-            "especialista ni un dictamen oficial del IMPI."
-        )
+            if enviado:
+                if not titulo.strip():
+                    st.markdown(
+                        '<div class="pp-note">Escribe al menos el título de la invención '
+                        "para analizar la solicitud.</div>",
+                        unsafe_allow_html=True,
+                    )
+                else:
+                    entrada = construir_entrada(
+                        anio, sector, TIPOS[tipo_label], titulo, resumen
+                    )
+                    salida = predecir(modelo, encoder, entrada)
+                    st.session_state["prediccion"] = {
+                        "id": uuid.uuid4().hex[:10],
+                        "anio": int(anio),
+                        "sector": sector,
+                        "tipo": TIPOS[tipo_label],
+                        "tipo_label": tipo_label,
+                        "titulo": titulo.strip(),
+                        "resumen": resumen.strip(),
+                        "texto": entrada.loc[0, "texto"],
+                        **salida,
+                        "timestamp": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                    }
+                    st.session_state.pop("recomendacion", None)
+
+            with st.expander("Cómo interpretar el resultado", expanded=False):
+                st.markdown(
+                    f"**{CLASES['Otorgada-caduca']['titulo']}.** "
+                    f"{CLASES['Otorgada-caduca']['descripcion']}"
+                )
+                st.markdown(
+                    f"**{CLASES['No otorgada']['titulo']}.** "
+                    f"{CLASES['No otorgada']['descripcion']}"
+                )
+                st.caption(
+                    "El modelo es una orientación analítica. No sustituye la revisión "
+                    "de un especialista ni un dictamen oficial del IMPI."
+                )
 
     with col_res:
-        pred = st.session_state.get("prediccion")
-        if not pred:
+        with st.container(border=True, key="panel_diagnostico"):
+            st.markdown("#### Paso 3 · Diagnóstico")
+            pred = st.session_state.get("prediccion")
+            if not pred:
+                st.markdown(
+                    """
+                    <div class="pp-empty">
+                        <h4>Tu diagnóstico aparecerá aquí</h4>
+                        <p>Completa los datos y pulsa <strong>Analizar viabilidad</strong>.
+                        Verás el estado probable, las dos probabilidades del modelo y una
+                        recomendación estratégica generada con Groq.</p>
+                    </div>
+                    """,
+                    unsafe_allow_html=True,
+                )
+                st.markdown(
+                    '<p class="pp-small" style="margin-top:0.8rem;">'
+                    "1. Elige un ejemplo o captura tus datos. "
+                    "2. Analiza la viabilidad. "
+                    "3. Revisa la recomendación y descarga el reporte.</p>",
+                    unsafe_allow_html=True,
+                )
+                return
+
+            etiqueta = pred["etiqueta"]
+            info = CLASES.get(etiqueta, CLASES["No otorgada"])
+            es_otorgada = etiqueta == "Otorgada-caduca"
+            prob_otorgada = pred["probabilidades"].get("Otorgada-caduca", 0.0)
+            prob_no_otorgada = pred["probabilidades"].get("No otorgada", 0.0)
+
+            if pred["anio"] > 2021 or pred["anio"] < 2005:
+                st.markdown(
+                    f'<div class="pp-note">El año {pred["anio"]} está fuera del rango '
+                    "principal del dataset (2005–2021). La predicción es una "
+                    "extrapolación; interpreta con cautela.</div>",
+                    unsafe_allow_html=True,
+                )
+
+            estado_texto = (
+                "Alta probabilidad de otorgamiento"
+                if es_otorgada
+                else "Probabilidad baja de otorgamiento"
+            )
+            punto = "" if es_otorgada else " warn"
             st.markdown(
-                """
-                <div class="pp-card" style="text-align:center; padding:44px 22px;">
-                    <h4>Tu resultado aparecerá aquí</h4>
-                    <p>Completa el formulario y pulsa <strong>Clasificar solicitud</strong>.
-                    Verás la clase probable, las probabilidades por clase, la sensibilidad
-                    al año y una recomendación generada con Groq.</p>
-                </div>
-                """,
+                f'<div class="pp-status"><span class="pp-dot{punto}"></span>'
+                f"{estado_texto}</div>",
                 unsafe_allow_html=True,
             )
-            return
-
-        etiqueta = pred["etiqueta"]
-        info = CLASES.get(etiqueta, CLASES["No otorgada"])
-        proba_etiqueta = pred["probabilidades"].get(etiqueta, pred["confianza"])
-
-        if pred["anio"] > 2021 or pred["anio"] < 2005:
-            st.warning(
-                f"El año {pred['anio']} está fuera del rango principal del dataset "
-                "(2005–2021). La predicción es una extrapolación; interpreta con cautela."
+            st.markdown(
+                f'<div class="pp-muted" style="margin-bottom:0.75rem;">'
+                f"{info['titulo']} · Confianza {etiqueta_confianza(pred['confianza']).lower()}</div>",
+                unsafe_allow_html=True,
             )
 
-        st.markdown(
-            f'<span class="pp-badge" style="background:{info["color"]}22;'
-            f'color:{info["color"]};border-color:{info["color"]}66;">Resultado del modelo</span>',
-            unsafe_allow_html=True,
-        )
-        st.metric("Estado probable", info["corto"])
-        c1, c2 = st.columns(2)
-        c1.metric("Probabilidad", f"{proba_etiqueta:.1%}")
-        c2.metric("Confianza", etiqueta_confianza(pred["confianza"]))
+            metrica_otorgada, metrica_no = st.columns(2, gap="small")
+            metrica_otorgada.metric("Prob. otorgada", f"{prob_otorgada:.1%}")
+            metrica_no.metric("Prob. no otorgada", f"{prob_no_otorgada:.1%}")
 
-        st.altair_chart(grafica_barras_proba(pred["probabilidades"]), width="stretch")
-
-        st.markdown(
-            f'<div class="pp-card" style="margin-top:6px; border-color:{info["color"]}55;">'
-            f'<h4 style="color:{info["color"]}">{info["titulo"]}</h4>'
-            f'<p>{info["descripcion"]}</p></div>',
-            unsafe_allow_html=True,
-        )
-
-        st.markdown(
-            f"<div class='pp-muted' style='margin-top:10px;'>"
-            f"Año <strong>{pred['anio']}</strong> · {pred['sector']} · {pred['tipo_label']}"
-            f"</div>",
-            unsafe_allow_html=True,
-        )
-
-        with st.expander("Sensibilidad al año (transparencia del modelo)", expanded=False):
+            st.altair_chart(grafica_barras_proba(pred["probabilidades"]), width="stretch")
             st.caption(
-                "El año de solicitud es el predictor dominante del modelo. Esta gráfica "
-                "muestra cómo cambiaría la probabilidad si la misma invención se hubiera "
-                "presentado en otro año. Es una limitación del snapshot del IMPI, no un "
-                "criterio técnico generalizable."
+                f"Año {pred['anio']} · {pred['sector']} · {pred['tipo_label']}"
             )
-            base = {
+
+            with st.expander("Sensibilidad al año", expanded=False):
+                st.caption(
+                    "El año es el predictor dominante. Esta gráfica muestra cómo "
+                    "cambiaría la probabilidad si la misma invención se hubiera "
+                    "presentado en otro año. Es una limitación del snapshot del IMPI."
+                )
+                base = {
+                    "anio": pred["anio"],
+                    "sector": pred["sector"],
+                    "tipo": pred["tipo"],
+                    "titulo": pred["titulo"],
+                    "resumen": pred["resumen"],
+                }
+                st.altair_chart(
+                    grafica_sensibilidad(modelo, encoder, base),
+                    width="stretch",
+                )
+
+            st.markdown("##### Recomendación estratégica")
+            foco_label = st.selectbox(
+                "Enfoque de la recomendación",
+                list(FOCOS_IA.keys()),
+                key="foco_label",
+            )
+            payload = {
+                "titulo": pred["titulo"],
+                "resumen": pred["resumen"],
                 "anio": pred["anio"],
                 "sector": pred["sector"],
-                "tipo": pred["tipo"],
-                "titulo": pred["titulo"],
-                "resumen": pred["resumen"],
+                "tipo": pred["tipo_label"],
+                "etiqueta": etiqueta,
+                "confianza": pred["confianza"],
+                "probabilidades": pred["probabilidades"],
             }
-            st.altair_chart(
-                grafica_sensibilidad(modelo, encoder, base),
-                width="stretch",
+            bloque_groq(
+                payload,
+                pred["id"],
+                api_key,
+                modelo_chat,
+                FOCOS_IA[foco_label],
             )
 
-        st.divider()
-        st.markdown("#### Recomendación estratégica con IA")
-        foco_label = st.selectbox(
-            "Enfoque de la recomendación",
-            list(FOCOS_IA.keys()),
-            key="foco_label",
-        )
-        payload = {
-            "titulo": pred["titulo"],
-            "resumen": pred["resumen"],
-            "anio": pred["anio"],
-            "sector": pred["sector"],
-            "tipo": pred["tipo_label"],
-            "etiqueta": etiqueta,
-            "confianza": pred["confianza"],
-            "probabilidades": pred["probabilidades"],
-        }
-        bloque_groq(
-            payload,
-            pred["id"],
-            api_key,
-            modelo_chat,
-            FOCOS_IA[foco_label],
-        )
-
-        reporte = {
-            "generado_en": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-            "modelo": metricas.get("best_model"),
-            "entrada": {
-                "anio_solicitud": pred["anio"],
-                "sector": pred["sector"],
-                "tipo_solicitante": pred["tipo"],
-                "titulo": pred["titulo"],
-                "resumen": pred["resumen"],
-            },
-            "prediccion": {
-                "clase": etiqueta,
-                "probabilidades": pred["probabilidades"],
-                "confianza": pred["confianza"],
-            },
-            "recomendacion_ia": st.session_state.get("recomendacion", {}).get("resultado"),
-        }
-        st.download_button(
-            "Descargar reporte (JSON)",
-            data=json.dumps(reporte, ensure_ascii=False, indent=2),
-            file_name=f"reporte_patente_{pred['id']}.json",
-            mime="application/json",
-            width="stretch",
-        )
+            reporte = {
+                "generado_en": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+                "modelo": metricas.get("best_model"),
+                "entrada": {
+                    "anio_solicitud": pred["anio"],
+                    "sector": pred["sector"],
+                    "tipo_solicitante": pred["tipo"],
+                    "titulo": pred["titulo"],
+                    "resumen": pred["resumen"],
+                },
+                "prediccion": {
+                    "clase": etiqueta,
+                    "probabilidades": pred["probabilidades"],
+                    "confianza": pred["confianza"],
+                },
+                "recomendacion_ia": st.session_state.get("recomendacion", {}).get("resultado"),
+            }
+            st.download_button(
+                "Descargar reporte (JSON)",
+                data=json.dumps(reporte, ensure_ascii=False, indent=2),
+                file_name=f"reporte_patente_{pred['id']}.json",
+                mime="application/json",
+                width="stretch",
+            )
 
 
 def tab_explorador(eda: pd.DataFrame) -> None:
-    st.markdown("### Explorador del dataset")
+    st.markdown("### Explorador del dataset IMPI")
     if eda.empty:
-        st.warning(
-            "No se encontró `data/eda_patentes.csv`. Genera el resumen con el script "
-            "de preparación o ejecuta `python src/extraction.py`."
+        st.markdown(
+            '<div class="pp-note">No se encontró <code>data/eda_patentes.csv</code>. '
+            "Genera el resumen con el script de preparación o ejecuta "
+            "<code>python src/extraction.py</code>.</div>",
+            unsafe_allow_html=True,
         )
         return
 
@@ -920,7 +1107,10 @@ def tab_explorador(eda: pd.DataFrame) -> None:
         "2,781 con IPC: excluye 223 fichas sin sección técnica."
     )
     if df.empty:
-        st.info("No hay registros con esos filtros. Ajusta la selección.")
+        st.markdown(
+            '<div class="pp-note">No hay registros con esos filtros. Ajusta la selección.</div>',
+            unsafe_allow_html=True,
+        )
         return
 
     st.divider()
@@ -1018,7 +1208,7 @@ def tab_explorador(eda: pd.DataFrame) -> None:
                 y=alt.Y("sector:N", title=None),
                 color=alt.Color(
                     "Porcentaje:Q",
-                    scale=alt.Scale(scheme="purpleblue", domain=[0, 1]),
+                    scale=alt.Scale(range=["#F3F5F2", "#527366"], domain=[0, 1]),
                     legend=alt.Legend(format="%"),
                 ),
                 tooltip=[
@@ -1032,7 +1222,7 @@ def tab_explorador(eda: pd.DataFrame) -> None:
         )
         texto = chart.mark_text(fontSize=12, fontWeight=700).encode(
             text=alt.Text("Porcentaje:Q", format=".0%"),
-            color=alt.value("#0b0d14"),
+            color=alt.value("#26322D"),
         )
         st.altair_chart((chart + texto), width="stretch")
 
@@ -1066,7 +1256,7 @@ def tab_explorador(eda: pd.DataFrame) -> None:
     )
 
 
-def tab_modelo(modelo, metricas: dict) -> None:
+def tab_modelo(modelo, metricas: dict, eda: pd.DataFrame) -> None:
     st.markdown("### Ficha técnica del modelo")
     mejor = metricas.get("best_model", "gradient_boosting")
     test = metricas.get("models", {}).get(mejor, {})
@@ -1130,16 +1320,20 @@ def tab_modelo(modelo, metricas: dict) -> None:
             x=alt.X("Predicho:N", title="Predicho"),
             y=alt.Y("Real:N", title="Real"),
         )
-        rect = base.mark_rect(cornerRadius=6, stroke="#0b0d14", strokeWidth=2).encode(
-            color=alt.Color("Solicitudes:Q", scale=alt.Scale(scheme="purpleblue"), legend=None),
+        rect = base.mark_rect(cornerRadius=6, stroke="#F7F8F6", strokeWidth=2).encode(
+            color=alt.Color(
+                "Solicitudes:Q",
+                scale=alt.Scale(range=["#EDF1EE", "#527366"]),
+                legend=None,
+            ),
             tooltip=["Real:N", "Predicho:N", "Solicitudes:Q"],
         )
         texto = base.mark_text(fontSize=18, fontWeight=800).encode(
             text="Solicitudes:Q",
             color=alt.condition(
                 alt.datum.Solicitudes > df_cm["Solicitudes"].max() * 0.55,
-                alt.value("#ffffff"),
-                alt.value("#0b0d14"),
+                alt.value("#FFFFFF"),
+                alt.value("#26322D"),
             ),
         )
         st.altair_chart((rect + texto).properties(height=250), width="stretch")
@@ -1200,7 +1394,7 @@ def tab_modelo(modelo, metricas: dict) -> None:
             )
             chart = (
                 alt.Chart(df_imp)
-                .mark_bar(cornerRadiusEnd=6, color="#8b5cf6")
+                .mark_bar(cornerRadiusEnd=6, color="#6B8E7E")
                 .encode(
                     y=alt.Y("Variable:N", sort="-x", title=None),
                     x=alt.X("Importancia:Q", axis=alt.Axis(format="%")),
@@ -1217,7 +1411,11 @@ def tab_modelo(modelo, metricas: dict) -> None:
                 unsafe_allow_html=True,
             )
     except Exception as exc:  # pragma: no cover
-        st.info(f"No se pudo calcular la importancia de variables: {exc}")
+        st.markdown(
+            f'<div class="pp-note">No se pudo calcular la importancia de variables: '
+            f"{html.escape(str(exc))}</div>",
+            unsafe_allow_html=True,
+        )
 
     st.markdown("#### Ablación documentada por el equipo")
     ablacion = pd.DataFrame(
@@ -1242,6 +1440,10 @@ def tab_modelo(modelo, metricas: dict) -> None:
         "Conclusión: el modelo es excelente para esta cohorte, pero no debe leerse como "
         "una probabilidad causal de otorgamiento. Es una herramienta de orientación."
     )
+
+    st.divider()
+    with st.expander("Metodología, limitaciones y operación", expanded=False):
+        tab_metodologia(metricas, eda)
 
 
 def tab_metodologia(metricas: dict, eda: pd.DataFrame) -> None:
@@ -1406,19 +1608,25 @@ streamlit run app.py""",
 # ---------------------------------------------------------------------------
 def sidebar(eda: pd.DataFrame) -> tuple[str, str]:
     with st.sidebar:
-        st.markdown("## PatentePredict")
-        st.caption("ISOF CLASS · Cómputo en la Nube")
+        st.markdown("## Configuración")
+        st.caption("PatentePredict · ISOF CLASS")
         st.divider()
 
         api_key = obtener_api_key()
         modelo_chat = ""
         st.markdown("#### Asistente Groq")
         if not GROQ_DISPONIBLE:
-            st.error("La librería `groq` no está instalada. Ejecuta `pip install -r requirements.txt`.")
+            st.markdown(
+                '<div class="pp-note">La librería <code>groq</code> no está instalada. '
+                "Ejecuta <code>pip install -r requirements.txt</code>.</div>",
+                unsafe_allow_html=True,
+            )
         elif not api_key:
-            st.warning(
-                "Sin clave de Groq. La predicción funciona, pero no las recomendaciones. "
-                "Agrega `GROQ_API_KEY` en `.streamlit/secrets.toml` o en los secrets de Cloud."
+            st.markdown(
+                '<div class="pp-note">Sin clave de Groq. La predicción funciona, pero '
+                "la recomendación con IA no. Agrega <code>GROQ_API_KEY</code> en "
+                "<code>.streamlit/secrets.toml</code>.</div>",
+                unsafe_allow_html=True,
             )
         else:
             try:
@@ -1430,10 +1638,15 @@ def sidebar(eda: pd.DataFrame) -> tuple[str, str]:
                     key="modelo_chat",
                     help="Se detecta dinámicamente desde la API de Groq.",
                 )
-                st.success(f"Conectado · {len(modelos)} modelos de chat")
+                st.caption(f"Conectado · {len(modelos)} modelos de chat disponibles.")
             except Exception as exc:
-                st.error(f"No se pudo conectar con Groq: {type(exc).__name__}")
-                st.caption(str(exc)[:220])
+                st.markdown(
+                    '<div class="pp-note">No se pudo conectar con Groq. '
+                    "La predicción sigue disponible.</div>",
+                    unsafe_allow_html=True,
+                )
+                with st.expander("Detalle técnico", expanded=False):
+                    st.caption(str(exc)[:220])
 
         st.toggle(
             "Generar recomendación automáticamente",
@@ -1441,63 +1654,6 @@ def sidebar(eda: pd.DataFrame) -> tuple[str, str]:
             key="auto_ia",
             help="Si lo desactivas, la recomendación se genera con un botón.",
         )
-
-        st.divider()
-        st.markdown("#### Ejemplos rápidos")
-        st.caption("Carga un caso real del dataset y pulsa Clasificar.")
-
-        ejemplos = [
-            (
-                "Patente de ingeniería (2015)",
-                2015,
-                "Ingeniería/física/electricidad",
-                "Empresa",
-                "Sistema de control automático para procesos industriales",
-                "La invención se refiere a un sistema de control y monitoreo de variables de proceso para plantas industriales, con sensores y una unidad de control configurada para ajustar automáticamente los parámetros de operación.",
-            ),
-            (
-                "Solicitud no otorgada (2018)",
-                2018,
-                "Química/materiales",
-                "Persona física",
-                "Composición adhesiva de base acuosa para aplicaciones industriales",
-                "Composición adhesiva que comprende un polímero acrílico, un agente espesante y un conservador, útil para unir sustratos celulósicos y poliméricos.",
-            ),
-            (
-                "Caso de salud (2020)",
-                2020,
-                "Salud",
-                "Institución / Universidad",
-                "Formulación farmacéutica de liberación controlada para administración oral",
-                "Formulación que comprende un principio activo y una matriz polimérica para modular la liberación del fármaco en el tracto gastrointestinal.",
-            ),
-        ]
-
-        def cargar_ejemplo(ejemplo: dict) -> None:
-            st.session_state["anio"] = ejemplo["anio"]
-            st.session_state["sector"] = ejemplo["sector"]
-            st.session_state["tipo_label"] = ejemplo["tipo"]
-            st.session_state["titulo"] = ejemplo["titulo"]
-            st.session_state["resumen"] = ejemplo["resumen"]
-            st.session_state.pop("prediccion", None)
-            st.session_state.pop("recomendacion", None)
-
-        for etiqueta, anio, sector, tipo, titulo, resumen in ejemplos:
-            st.button(
-                etiqueta,
-                width="stretch",
-                on_click=cargar_ejemplo,
-                args=(
-                    {
-                        "anio": anio,
-                        "sector": sector,
-                        "tipo": tipo,
-                        "titulo": titulo,
-                        "resumen": resumen,
-                    },
-                ),
-                key=f"ejemplo_{anio}_{sector}",
-            )
 
         st.divider()
         st.markdown("#### Estado del proyecto")
@@ -1510,8 +1666,6 @@ def sidebar(eda: pd.DataFrame) -> tuple[str, str]:
         )
         st.caption("Fuente: IMPI · datos abiertos. Uso educativo.")
     return api_key, modelo_chat
-
-
 # ---------------------------------------------------------------------------
 # Main
 # ---------------------------------------------------------------------------
@@ -1522,12 +1676,11 @@ def main() -> None:
     api_key, modelo_chat = sidebar(eda)
 
     hero()
-    tab1, tab2, tab3, tab4 = st.tabs(
+    tab1, tab2, tab3 = st.tabs(
         [
-            "Predicción",
-            "Explorador de datos",
-            "Modelo y métricas",
-            "Metodología",
+            "Evaluar Solicitud",
+            "Explorar Datos (IMPI)",
+            "Modelo y Métricas",
         ]
     )
     with tab1:
@@ -1535,9 +1688,7 @@ def main() -> None:
     with tab2:
         tab_explorador(eda)
     with tab3:
-        tab_modelo(modelo, metricas)
-    with tab4:
-        tab_metodologia(metricas, eda)
+        tab_modelo(modelo, metricas, eda)
 
     st.markdown("---")
     st.caption(

@@ -10,7 +10,7 @@ la **API de Groq**.
 > otorgada? La respuesta orienta a inventores y emprendedores sobre su ruta de
 > protección, comercialización y búsqueda de financiamiento.
 
-![Vista de predicción](docs/img/prediccion.jpeg)
+![Vista de evaluación](docs/img/prediccion.jpeg)
 
 ---
 
@@ -50,27 +50,27 @@ El proyecto convierte ese catálogo en una herramienta de orientación:
 
 | Pestaña | Qué hace |
 |---|---|
-| **Predicción** | Formulario con año, sección técnica, tipo de solicitante, título y resumen. Muestra clase, probabilidad, confianza, gráfica, sensibilidad al año, recomendación de Groq y reporte JSON descargable. |
-| **Explorador de datos** | Filtros por año, sección, solicitante y estado; KPIs, evolución anual, distribución por sección, composición porcentual, tabla y descarga CSV. |
-| **Modelo y métricas** | Accuracy, balanced accuracy, validación cruzada, comparación Random Forest vs. Gradient Boosting, matriz de confusión, reporte por clase, importancia de variables y ablación. |
-| **Metodología** | Fuente, variables, clases, limitaciones, equipo, enlaces, comandos de ejecución y despliegue. |
+| **Evaluar Solicitud** | Flujo guiado en 3 pasos: ejemplos rápidos, formulario compacto 2x2 y panel de diagnóstico con estado, dos probabilidades, gráfica de barras y recomendación de Groq. |
+| **Explorar Datos (IMPI)** | Filtros por año, sección, solicitante y estado; KPIs, evolución anual, distribución por sección, composición porcentual, tabla y descarga CSV. |
+| **Modelo y Métricas** | Accuracy, balanced accuracy, validación cruzada, comparación Random Forest vs. Gradient Boosting, matriz de confusión, reporte por clase, importancia de variables y ablación. La metodología, limitaciones y operación están en un expander al final. |
 
-La app incluye ejemplos precargados, diseño responsive, tema oscuro y mensajes de
-error claros si falta la clave de Groq o algún artefacto del modelo.
+La interfaz usa una paleta editorial clara (fondo alabastro, tarjetas blancas y acento
+verde salvia), sidebar colapsado por defecto y avisos sobrios en lugar de alertas
+saturadas. Los documentos y capturas se mantienen alineados con este diseño.
 
-![Explorador de datos](docs/img/explorador.jpeg)
+![Vista de evaluación](docs/img/prediccion.jpeg)
 
 ### Guía rápida de uso
 
-1. **Elige un caso.** Usa un ejemplo del sidebar o captura año, sección técnica,
-   tipo de solicitante, título y resumen.
-2. **Clasifica.** Pulsa **Clasificar solicitud**. La app muestra la clase probable,
-   la probabilidad y la confianza.
-3. **Lee el resultado.** Revisa la tarjeta interpretativa, la gráfica por clase y la
-   sensibilidad al año. Esa gráfica recuerda que el año domina el modelo.
+1. **Elige un caso.** Pulsa uno de los tres ejemplos rápidos o captura año, sección
+   técnica, tipo de solicitante y título. El resumen técnico está en un expander
+   opcional.
+2. **Analiza.** Pulsa **Analizar viabilidad**. La app muestra el estado probable,
+   las probabilidades de otorgada y no otorgada, y la confianza.
+3. **Lee el resultado.** Revisa el indicador de color, las métricas y la gráfica de
+   barras. La sensibilidad al año está en un expander de transparencia.
 4. **Genera la ruta.** Elige un enfoque (comercialización, financiamiento, impacto
-   social o riesgos legales), pulsa **Generar recomendación con IA** y descarga el
-   reporte JSON.
+   social o riesgos legales) y descarga el reporte JSON con la recomendación de Groq.
 
 La misma ruta se explica con capturas en el manual técnico y en la presentación.
 
@@ -324,7 +324,7 @@ final-proyecto-nube/
 │   └── generar_presentacion.py # Genera la presentación PPTX
 ├── tests/                     # Pruebas de pipeline y artefactos
 ├── .streamlit/
-│   ├── config.toml            # Tema oscuro
+│   ├── config.toml            # Tema claro editorial (salvia)
 │   └── secrets.toml.example   # Plantilla (la clave real no se versiona)
 ├── requirements.txt           # Dependencias completas (Cloud)
 ├── requirements-app.txt       # Capa de app (referencia)

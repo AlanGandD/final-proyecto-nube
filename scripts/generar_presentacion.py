@@ -462,7 +462,7 @@ def build_presentation() -> None:
 
     rounded_rect(slide, 7.25, 1.05, 5.45, 5.35, fill="121624", line="353B52", radius=0.06)
     add_image_fit(slide, IMG / "prediccion.jpeg", 7.45, 1.26, 5.05, 4.35, border=True)
-    add_text(slide, "Vista de la pestaña Predicción", 7.45, 5.72, 5.05, 0.25, size=9, color=MUTED, align=PP_ALIGN.CENTER)
+    add_text(slide, "Vista de Evaluar Solicitud", 7.45, 5.72, 5.05, 0.25, size=9, color=MUTED, align=PP_ALIGN.CENTER)
 
     add_notes(
         slide,
@@ -842,29 +842,28 @@ def build_presentation() -> None:
     add_slide_title(
         slide,
         "Producto",
-        "La app: cuatro formas de usar el modelo",
-        "Una interfaz Streamlit que convierte el modelo en una herramienta de consulta, exploración y transparencia.",
+        "La app: tres pestañas y un flujo guiado",
+        "Diseño editorial simple: fondo claro, tarjetas blancas, acento verde salvia y sidebar colapsado.",
     )
     rounded_rect(slide, 0.72, 1.98, 7.25, 4.75, fill="121624", line=BORDER, radius=0.05)
-    add_image_fit(slide, IMG / "explorador.jpeg", 0.88, 2.14, 6.93, 4.43, border=True)
+    add_image_fit(slide, IMG / "inicio.jpeg", 0.88, 2.14, 6.93, 4.43, border=True)
     tabs = [
-        ("Predicción", "Clasifica una solicitud y genera una recomendación.", PURPLE),
-        ("Explorador", "Filtra el catálogo por año, sección, solicitante y estado.", BLUE),
-        ("Modelo y métricas", "Revisa accuracy, matriz de confusión, importancia y ablación.", GREEN),
-        ("Metodología", "Consulta fuente, variables, límites y comandos.", AMBER),
+        ("Evaluar Solicitud", "Ejemplos rápidos, formulario 2x2 y diagnóstico con Groq.", PURPLE),
+        ("Explorar Datos (IMPI)", "Filtra el catálogo por año, sección, solicitante y estado.", BLUE),
+        ("Modelo y Métricas", "Accuracy, matriz de confusión, importancia y ablación. La metodología vive en un expander final.", GREEN),
     ]
     y = 1.98
     for title, body, accent in tabs:
-        rounded_rect(slide, 8.3, y, 4.25, 0.96, fill=CARD, line=BORDER, radius=0.10)
-        add_rect(slide, 8.3, y, 0.05, 0.96, accent)
-        add_text(slide, title, 8.52, y + 0.13, 3.8, 0.28, size=11.5, color=WHITE, bold=True)
-        add_text(slide, body, 8.52, y + 0.46, 3.8, 0.4, size=9.2, color=MUTED)
-        y += 1.08
+        rounded_rect(slide, 8.3, y, 4.25, 1.28, fill=CARD, line=BORDER, radius=0.10)
+        add_rect(slide, 8.3, y, 0.05, 1.28, accent)
+        add_text(slide, title, 8.52, y + 0.17, 3.8, 0.28, size=11.5, color=WHITE, bold=True)
+        add_text(slide, body, 8.52, y + 0.5, 3.8, 0.66, size=9.2, color=MUTED)
+        y += 1.46
     add_notes(
         slide,
-        "La app tiene cuatro pestañas. Predicción es el flujo principal; Explorador permite ver el dataset; "
-        "Modelo y métricas muestra la ficha técnica; Metodología documenta el alcance. "
-        "La captura es del explorador, donde se ve el hallazgo de cohortes y los filtros.",
+        "La app tiene tres pestañas. Evaluar Solicitud es el flujo principal: ejemplos rápidos, formulario compacto y diagnóstico. "
+        "Explorar Datos (IMPI) permite ver el dataset. Modelo y Métricas muestra la ficha técnica y concentra la metodología en un expander. "
+        "La captura es la pantalla inicial con la nueva paleta editorial.",
     )
 
     # 9. Guía rápida
@@ -873,22 +872,21 @@ def build_presentation() -> None:
     add_slide_title(
         slide,
         "Guía rápida",
-        "De la pregunta a la recomendación en cuatro pasos",
+        "De la pregunta a la recomendación en tres pasos",
         "La misma ruta que se usa en la demo y en la operación diaria.",
     )
     steps = [
-        ("01", "Carga un caso", "Elige un ejemplo del sidebar o escribe año, sección, solicitante, título y resumen.", PURPLE),
-        ("02", "Clasifica", "Pulsa Clasificar solicitud. El modelo devuelve clase, probabilidad y confianza.", BLUE),
-        ("03", "Lee el resultado", "Revisa la tarjeta, la gráfica y la sensibilidad al año antes de decidir.", GREEN),
-        ("04", "Genera la ruta", "Elige un enfoque y obtén una recomendación con Groq; descarga el reporte JSON.", AMBER),
+        ("01", "Elige un caso", "Pulsa un ejemplo rápido o escribe año, sección, solicitante y título. El resumen es opcional.", PURPLE),
+        ("02", "Analiza", "Pulsa Analizar viabilidad. El modelo devuelve estado, dos probabilidades y confianza.", BLUE),
+        ("03", "Lee y actúa", "Revisa la gráfica y la recomendación de Groq; descarga el reporte JSON.", GREEN),
     ]
     y = 2.02
     for num, title, body, accent in steps:
-        rounded_rect(slide, 0.78, y, 6.15, 0.95, fill=CARD, line=BORDER, radius=0.10)
-        add_text(slide, num, 0.98, y + 0.23, 0.55, 0.3, size=12, color=accent, bold=True)
-        add_text(slide, title, 1.55, y + 0.12, 2.2, 0.28, size=12.5, color=WHITE, bold=True)
-        add_text(slide, body, 1.55, y + 0.45, 5.15, 0.38, size=9.5, color=MUTED)
-        y += 1.08
+        rounded_rect(slide, 0.78, y, 6.15, 1.28, fill=CARD, line=BORDER, radius=0.10)
+        add_text(slide, num, 0.98, y + 0.38, 0.55, 0.3, size=12, color=accent, bold=True)
+        add_text(slide, title, 1.55, y + 0.2, 2.2, 0.28, size=12.5, color=WHITE, bold=True)
+        add_text(slide, body, 1.55, y + 0.53, 5.15, 0.62, size=9.5, color=MUTED)
+        y += 1.46
 
     rounded_rect(slide, 7.2, 2.02, 5.35, 4.55, fill="121624", line=BORDER, radius=0.05)
     add_image_fit(slide, IMG / "prediccion.jpeg", 7.36, 2.18, 5.03, 4.23, border=True)
@@ -896,8 +894,8 @@ def build_presentation() -> None:
     add_text(slide, "http://localhost:8501", 4.5, 6.55, 2.6, 0.3, size=10, color=MUTED)
     add_notes(
         slide,
-        "Esta es la guía rápida. Cuatro pasos: cargar un caso, clasificar, leer el resultado con la sensibilidad al año, "
-        "y generar la recomendación con Groq. El comando para ejecutar en local es streamlit run app.py. "
+        "Esta es la guía rápida. Tres pasos: elegir un caso, analizar la viabilidad y leer el resultado con la recomendación de Groq. "
+        "El comando para ejecutar en local es streamlit run app.py. "
         "En la demo se puede seguir exactamente esta secuencia.",
     )
 
@@ -1042,7 +1040,7 @@ def build_presentation() -> None:
     add_text(slide, "accuracy en test", 8.85, 3.7, 3.2, 0.3, size=11, color=TEXT)
     add_text(slide, "3,004", 8.85, 4.25, 3.2, 0.55, size=30, color=BLUE, bold=True)
     add_text(slide, "fichas del catálogo", 8.85, 4.83, 3.2, 0.3, size=11, color=TEXT)
-    add_text(slide, "4", 8.85, 5.38, 3.2, 0.5, size=28, color=AMBER, bold=True)
+    add_text(slide, "3", 8.85, 5.38, 3.2, 0.5, size=28, color=AMBER, bold=True)
     add_text(slide, "pestañas de producto", 8.85, 5.92, 3.2, 0.3, size=11, color=TEXT)
     add_notes(
         slide,
