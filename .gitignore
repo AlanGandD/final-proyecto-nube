@@ -6,6 +6,11 @@ __pycache__/
 .ipynb_checkpoints/
 .DS_Store
 
+# Secretos locales: NUNCA versionar la clave de Groq
+.streamlit/secrets.toml
+.env
+.env.*
+
 # Datos crudos y procesados: se regeneran con src/extraction.py
 data/raw/*
 data/processed/*

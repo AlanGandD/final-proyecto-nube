@@ -16,8 +16,8 @@ Artefactos generados por `python src/modeling.py`:
 ## Uso rápido
 
 El pipeline recibe un **DataFrame con 4 columnas**: `anio_solicitud` (numérica),
-`sector` (categórica), `tipo_solicitante` (categórica) y `texto` (texto libre).
-El `ColumnTransformer` ya está incluido en `model.pkl`, así que **no** hace falta
+`sector` (categórica), `tipo_solicitante` (categórica) y `texto` (texto libre). El
+`ColumnTransformer` ya está incluido en `model.pkl`, así que **no** hace falta
 transformar manualmente.
 
 ```python
@@ -46,8 +46,23 @@ for clase, p in zip(encoder.classes_, proba):
 
 `label_encoder.classes_` = `['No otorgada', 'Otorgada-caduca']`.
 
-## Nota para la app de Sarahi
+## Métricas del snapshot de entrenamiento
 
-La app de Streamlit debe recoger **las 4 entradas** (año, sector, tipo de solicitante y
-texto) y pasarlas como un `DataFrame` con esos nombres exactos de columna. El resultado
-de `predict_proba()` se muestra como porcentaje por clase.
+- 2,781 muestras (2,224 entrenamiento / 557 prueba).
+- Gradient Boosting: accuracy 0.996, balanced accuracy 0.990.
+- Validación cruzada 5-fold: accuracy 0.992 ± 0.002; balanced accuracy 0.980 ± 0.011.
+- Cumple `accuracy_score >= 0.80`.
+
+## Integración con la app
+
+`app.py` carga `model.pkl`, `label_encoder.pkl` y `metrics.json` con
+`st.cache_resource`. La app normaliza el texto con la misma lógica de
+`src/extraction.py` (sin HTML, minúsculas, espacios colapsados) y construye un
+`DataFrame` de una fila con los nombres exactos de columna. Muestra
+`predict_proba()` como porcentaje por clase.
+
+## Nota de versiones
+
+El `.pkl` se generó con **scikit-learn 1.9.1**. Para evitar
+`InconsistentVersionWarning` o errores de deserialización, usa las versiones exactas
+de `requirements.txt` y Python 3.12 (`runtime.txt`).

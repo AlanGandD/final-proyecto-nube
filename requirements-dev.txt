@@ -1,0 +1,2 @@
+# Pruebas (no necesarias en producción)
+pytest>=8,<10

@@ -1,5 +1,9 @@
-# Núcleo — parte de Alan (extracción, limpieza y modelo)
+# Proyecto completo: núcleo de datos/ML + aplicación Streamlit + Groq
+# Streamlit Community Cloud instala este archivo automáticamente.
 numpy==2.5.5
 pandas==3.1.1
 scikit-learn==1.9.1
 joblib==1.6.0
+streamlit>=1.50,<2
+groq>=0.11,<2
+altair>=5,<7

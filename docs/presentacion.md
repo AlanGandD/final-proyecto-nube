@@ -1,110 +1,231 @@
-# Guion de exposición — Minutos 1 y 2 (Alan)
+# Guion de exposición — 4 minutos
 
-## Soluciones Predictivas con Datos Abiertos + IA — Ciencia y tecnología
+## PatentePredict · Soluciones Predictivas con Datos Abiertos + IA
 
-Objetivo del modelo: **clasificar el desenlace de una solicitud de patente**
-(No otorgada / Otorgada-caduca) para orientar a inventores y emprendedores.
+**Equipo:** Alan (datos y modelo) · Sarahi (app, Groq y despliegue)
+**Docente:** Dra. Aiblis Susej Herrera Palafox
+**Categoría:** Ciencia y tecnología · datos abiertos del IMPI
+
+Objetivo: **clasificar el desenlace de una solicitud de patente** (otorgada vs. no
+otorgada) para orientar a inventores y emprendedores, y generar una ruta de acción
+con IA.
+
+| Minuto | Quién | Tema |
+|---|---|---|
+| 0:00–1:00 | Alan | Fuente de datos y problema |
+| 1:00–2:00 | Alan | Variables, limpieza y métricas |
+| 2:00–3:00 | Sarahi | Demo de la app: predicción y explorador |
+| 3:00–4:00 | Sarahi | Groq, impacto, despliegue y cierre |
 
 ---
 
-## Minuto 1 — Origen de los datos
+## Minuto 1 — Origen de los datos (Alan)
 
 **Dónde vienen los datos**
 
-- Fuente oficial: el Instituto Mexicano de la Propiedad Industrial (IMPI), vía su
-  portal de datos abiertos `datosabiertos.impi.gob.mx` (canal público de datos abiertos
-  del Estado mexicano, mismo ecosistema que `datos.gob.mx`).
-- Nota de transparencia: el portal histórico de `datos.gob.mx` bloquea la descarga directa
-  (HTTP 403); el dataset oficial del IMPI permite la descarga programática, así que esa
-  es la fuente usada.
-- Se descargaron **dos datasets** en XML:
-  - `PatentesLibres.xml` — 7.4 MB, **3,008 fichas** de patentes que ya son de dominio
-    público (vencidas, caducas o no otorgadas).
+- Fuente oficial: el **Instituto Mexicano de la Propiedad Industrial (IMPI)**, vía su
+  portal de datos abiertos `datosabiertos.impi.gob.mx`, el canal público del Estado
+  mexicano, dentro del mismo ecosistema que `datos.gob.mx`.
+- Nota de transparencia: el portal histórico de `datos.gob.mx` bloquea la descarga
+  directa (HTTP 403); el catálogo del IMPI permite la descarga programática, así que
+  esa es la fuente usada.
+- Se descargaron dos datasets en XML:
+  - `PatentesLibres.xml` — 7.4 MB, **3,004 fichas** de patentes de dominio público
+    (vencidas, caducas o no otorgadas).
   - `SignosDistintivos.xml` — 81 MB, **17,025 registros** de marcas.
 
 **Por qué estos datos responden la pregunta**
 
-El XML de patentes separa cada ficha por una `Sección` que describe *por qué* la patente
-pasó a dominio público. De ahí construimos la variable objetivo.
+El XML separa cada ficha por una `Sección` que describe *por qué* la patente pasó a
+dominio público. De ahí construimos la variable objetivo. El catálogo incluye
+solicitudes que sí se otorgaron y luego caducaron, y solicitudes que nunca se
+otorgaron.
 
 ---
 
-## Minuto 1–2 — Variables X y y
+## Minuto 2 — Variables, limpieza y métricas (Alan)
 
-**Variable objetivo (y) — `estado`**
+**Variable objetivo (`y`) — `estado`**
 
-Consolidamos las 7 secciones del XML en **dos clases**:
+Consolidamos las secciones del XML en **dos clases**:
 
 | Clase `y` | Secciones del IMPI | N |
 |---|---|---|
-| **No otorgada** | Solicitudes de uso libre (abandonadas, desistidas, desechadas, retiradas o negada su concesión) | 487 |
+| **No otorgada** | Solicitudes de uso libre: abandonadas, desistidas, desechadas, retiradas o negada su concesión | 487 |
 | **Otorgada-caduca** | Patentes otorgadas que caducaron por falta de pago o término de vigencia | 2,294 |
 
-> La especificación pedía "otorgada / abandonada / negada". En el dato real "abandonada"
-> y "negada" vienen **juntas** en una sola sección, por lo que se usa la distinción
-> binaria, que es la que el dato soporta con certeza.
+> La especificación pedía “otorgada / abandonada / negada”. En el dato real,
+> “abandonada” y “negada” vienen **juntas** en una sola sección; separarlas exigiría
+> expedientes individuales. Usamos la distinción binaria que el dato soporta con
+> certeza y lo decimos en la app.
 
-**Variables de entrada (X)** — 4 columnas:
+**Variables de entrada (`X`)** — 4 columnas:
 
 | Variable | Tipo | De dónde sale |
 |---|---|---|
-| `anio_solicitud` | numérica | Año extraído del "Número de solicitud" (regex) |
-| `sector` | categórica | Sección técnica derivada de la subclase IPC |
-| `tipo_solicitante` | categórica | Heurística sobre el campo Titular/Solicitante (persona / empresa / institución) |
-| `texto` | texto libre | Título + Resumen, normalizado |
+| `anio_solicitud` | Numérica | Año extraído del “Número de solicitud” (regex) |
+| `sector` | Categórica | Sección técnica derivada de la subclase IPC |
+| `tipo_solicitante` | Categórica | Heurística sobre Titular/Solicitante (persona / empresa / institución) |
+| `texto` | Texto libre | Título + resumen, normalizado |
 
-Nota: la variable "entidad federativa" de la especificación **no está disponible** en el
-dataset del IMPI, así que se sustituye por `sector` (sección técnica) y `tipo_solicitante`.
+Nota: la variable “entidad federativa” de la especificación **no está disponible** en
+el dataset del IMPI, así que se sustituye por `sector` (sección técnica) y
+`tipo_solicitante`.
 
----
+**Limpieza realizada**
 
-## Minuto 2 — Limpieza realizada
-
-1. **Descarga programática** de los XML del IMPI (evita el 403 de datos.gob.mx).
-2. **Extracción** de cada ficha con sus campos (`Clasificación CIP`, `Título`, `Resumen`,
+1. Descarga programática de los XML del IMPI.
+2. Extracción de cada ficha con sus campos (`Clasificación CIP`, `Título`, `Resumen`,
    `Titular`, `Solicitante(s)`, `Número de solicitud`, `Sección`).
-3. **Ingeniería de features**:
-   - `anio_solicitud` desde el número de solicitud (rango 2005–2020 en los datos usados).
+3. Ingeniería de features:
+   - `anio_solicitud` desde el número de solicitud.
    - `sector` mapeando la subclase IPC (A61 → Salud; otras A → Alimentos/agro; C →
      Química/materiales; B/D/E/F/G/H → Ingeniería/física/electricidad).
    - `tipo_solicitante` detectando persona / empresa / institución en el interesado.
-4. **Unificación `interesado`** = Solicitante(s) o Titular (según la sección), para que el
-   tipo de solicitante **no filtre** la clase (las secciones "caducas" solo traen "Titular"
-   y la de "no otorgadas" solo "Solicitante(s)").
-5. **Normalización** del texto: minúsculas, sin HTML, espacios colapsados.
-6. **Filtrado**: 223 fichas sin IPC quedan fuera del entrenamiento (quedan 2,781).
+4. Unificación `interesado` = Solicitante(s) o Titular, para que el tipo de solicitante
+   **no filtre** la clase.
+5. Normalización del texto: minúsculas, sin HTML, espacios colapsados.
+6. Filtrado: 223 fichas sin IPC quedan fuera del entrenamiento (quedan 2,781).
 
----
-
-## Minuto 2 — Métricas de precisión
+**Métricas**
 
 Entrenamiento con **2,224** muestras y prueba con **557** (80/20 estratificado,
-`random_state=42`). Se probaron dos clasificadores:
+`random_state=42`):
 
 | Modelo | Accuracy (test) | Balanced accuracy (test) |
 |---|---|---|
 | Random Forest + TF-IDF | 0.864 | 0.616 |
-| **Gradient Boosting** + TF-IDF | **0.996** | **0.990** |
+| **Gradient Boosting + TF-IDF** | **0.996** | **0.990** |
 
-**Modelo final: Gradient Boosting** (200 árboles, `learning_rate=0.1`), con pesos por
-clase para compensar el desbalance 84/16.
-
+- **Modelo final:** Gradient Boosting (200 árboles, `learning_rate=0.1`), con pesos
+  por clase para compensar el desbalance 84/16.
 - **Accuracy en test = 0.996** → cumple con holgura `accuracy_score >= 0.80`.
-- **Matriz de confusión (test)**: 96/98 "No otorgada" correctas (recall 0.98) y 459/459
-  "Otorgada-caduca" correctas.
-- **Validación cruzada 5-fold**:
-  - Accuracy = **0.992 ± 0.002**
-  - Balanced accuracy = **0.980 ± 0.011**
-- **`predict_proba()` verificado**: devuelve `(1, 2)` con probabilidades que suman 1.0;
-  la app de Sarahi muestra el porcentaje por clase.
+- **Validación cruzada 5-fold:** accuracy **0.992 ± 0.002**; balanced accuracy
+  **0.980 ± 0.011**.
+- **`predict_proba()` verificado:** devuelve `(1, 2)` con probabilidades que suman 1.0;
+  la app muestra el porcentaje por clase.
+
+**Limitación honesta**
+
+El año domina la predicción. Una ablación muestra que solo `anio_solicitud` da
+balanced accuracy ≈ 0.99, mientras que solo `texto` ≈ 0.57. En este snapshot, las
+“no otorgadas” caen en 2017–2020 y las “caducas” en 2005–2016. Es una limitación del
+dato, no del modelo, y la app la hace visible con la gráfica de sensibilidad al año.
 
 ---
 
-## Si te preguntan (preguntas probables)
+## Minuto 3 — Demo de la app (Sarahi)
 
-**"¿Tu modelo no solo está aprendiendo el año?"**
+**Abrir la app**
 
-Es una observación correcta y la tenemos medida con una **ablaación**:
+> “Esta es PatentePredict, la app que construí con Streamlit. Consume el modelo que
+> entrenó Alan y agrega la capa de producto e IA.”
+
+**Demo 1: predicción (45 s)**
+
+1. En el sidebar, pulsa **Patente de ingeniería (2015)**.
+2. Pulsa **Clasificar solicitud**.
+3. Señala las tarjetas:
+   - **Estado probable:** Otorgada.
+   - **Probabilidad:** 91.3%.
+   - **Confianza:** Alta.
+4. Abre **“Sensibilidad al año”**:
+   > “Aquí mostramos transparencia: si la misma invención se hubiera presentado en
+   > 2018, la probabilidad cambia. El año es el predictor dominante; no lo escondemos.”
+5. Pulsa **Solicitud no otorgada (2018)** y clasifica:
+   - **Estado probable:** No otorgada.
+   - **Probabilidad:** 99.8%.
+   > “La app aclara que ‘no otorgada’ agrupa abandonadas, desistidas, desechadas,
+   > retiradas y negadas; el dataset no separa la causa.”
+
+**Demo 2: explorador (15 s)**
+
+1. Abre **📊 Explorador de datos**.
+2. Mueve el filtro de año o selecciona una sección.
+3. Señala los KPIs y la gráfica anual:
+   > “3,004 fichas limpias. Se ve el hallazgo: las no otorgadas se concentran en
+   > 2017–2020 y las caducas en 2005–2016.”
+
+**Demo 3: ficha del modelo (10 s)**
+
+1. Abre **🧠 Modelo y métricas**.
+2. Señala accuracy 99.6%, balanced accuracy 99.0% y la matriz de confusión.
+3. Señala la importancia de variables:
+   > “El año pesa ~90%; por eso la app advierte que es orientación, no un dictamen.”
+
+---
+
+## Minuto 4 — Groq, impacto, despliegue y cierre (Sarahi)
+
+**Demo 4: recomendación con Groq (30 s)**
+
+1. Vuelve a **Predicción**.
+2. En **“Recomendación estratégica con IA”**, elige un enfoque, por ejemplo
+   **“Ruta de comercialización y licenciamiento”**.
+3. Pulsa **✨ Generar recomendación con IA** (o espera la generación automática).
+4. Lee en voz alta 2–3 viñetas:
+   - Diagnóstico.
+   - Ruta de acción (3 pasos).
+   - Riesgos y mitigación.
+   - Impacto social.
+   - Siguiente paso recomendado.
+
+> “La app detecta dinámicamente el modelo de chat activo de Groq; si un modelo falla,
+> hace fallback. El prompt trata el título y el resumen como datos no confiables y
+> prohíbe inventar plazos o artículos. La recomendación es orientación, no asesoría
+> legal.”
+
+**Impacto social y viabilidad (15 s)**
+
+- Un inventor o una pyme puede **anticipar el riesgo** antes de invertir en una
+  solicitud.
+- La ruta de acción conecta el resultado con **licenciamiento, financiamiento,
+  vinculación con universidades y protección legal**.
+- El explorador permite identificar **sectores y cohortes** con más solicitudes no
+  otorgadas.
+- Todo es **reproducible y de bajo costo**: datos abiertos + modelo ligero +
+  Streamlit Cloud + Groq.
+
+**Despliegue (10 s)**
+
+> “El repositorio está en GitHub. La app se despliega en Streamlit Community Cloud
+> apuntando a `app.py`; las dependencias están fijadas en `requirements.txt` y la
+> clave de Groq vive en `st.secrets`, nunca en el repositorio. También corre en local
+> con `streamlit run app.py`.”
+
+**Cierre (5 s)**
+
+> “PatentePredict convierte datos abiertos en una decisión accionable: te dice qué
+> tan probable es que una solicitud se otorgue, te muestra por qué y te sugiere qué
+> hacer después. Gracias.”
+
+---
+
+## Checklist previo a la exposición
+
+- [ ] App corriendo en local o en Cloud y probada 5 minutos antes.
+- [ ] Ejemplos del sidebar funcionando.
+- [ ] Clave de Groq activa y modelo visible en el sidebar.
+- [ ] Una recomendación ya generada como respaldo (captura o pestaña abierta).
+- [ ] Pestañas **Explorador** y **Modelo** probadas.
+- [ ] URL pública y repositorio a mano.
+- [ ] Cronómetro: 4 minutos.
+
+## Plan B si falla el internet o Groq
+
+- La predicción, el explorador y la ficha del modelo funcionan **sin internet** en
+  local.
+- Si Groq falla, la app muestra un aviso y conserva la predicción.
+- Ten abierta `docs/img/prediccion.jpeg` con una recomendación generada.
+- Si no hay proyector, comparte la app por la URL pública o ejecuta en local.
+
+---
+
+## Preguntas probables
+
+**“¿Tu modelo no solo está aprendiendo el año?”**
+
+Es una observación correcta y la tenemos medida con una **ablación**:
 
 | Feature | Balanced accuracy (test) |
 |---|---|
@@ -113,17 +234,57 @@ Es una observación correcta y la tenemos medida con una **ablaación**:
 | `año` + `sector` + `tipo_solicitante` | 0.989 |
 | Todo junto (modelo final) | 0.990 |
 
-El año es el predictor dominante porque, en este snapshot del IMPI, las solicitudes
-"no otorgadas" publicadas caen en 2017–2020 y las "caducas" en 2005–2016. Es una
+El año es el predictor dominante porque, en este snapshot, las solicitudes “no
+otorgadas” publicadas caen en 2017–2020 y las “caducas” en 2005–2016. Es una
 **limitación conocida del dato**, no del modelo: la variable `año` captura la cohorte
-de publicación. Lo reportamos explícitamente como límite del alcance.
+de publicación. Lo reportamos explícitamente y la app lo muestra en la gráfica de
+sensibilidad.
 
-**"¿Por qué binario y no 3 clases?"**
+**“¿Por qué binario y no 3 clases?”**
 
-Porque "abandonada" y "negada" llegan agrupadas en una sola sección del XML; separarlas
-exigiría otro dataset (expedientes individuales), fuera del alcance del proyecto.
+Porque “abandonada” y “negada” llegan agrupadas en una sola sección del XML;
+separarlas exigiría otro dataset (expedientes individuales), fuera del alcance del
+proyecto. La app explica esta decisión en cada resultado.
 
-**"¿Y las marcas?"**
+**“¿Y las marcas?”**
 
-El dataset de marcas no trae clase de Niza en texto (solo dentro de imágenes base64),
-así que se documenta pero no entra al modelo principal.
+El dataset de marcas no trae la clase de Niza en texto (solo dentro de imágenes
+base64), así que se documenta pero no entra al modelo principal.
+
+**“¿Por qué no usaron entidad federativa?”**
+
+El catálogo del IMPI no incluye entidad en estas fichas. Se sustituye por sección
+técnica y tipo de solicitante. Incorporar entidad requeriría cruzar otra fuente
+oficial.
+
+**“¿Cómo evitan que la IA invente?”**
+
+El prompt define un rol, prohíbe inventar artículos/plazos/cifras, delimita el texto
+del usuario como dato no confiable y pide una advertencia de que no es un dictamen.
+Además, la app muestra la predicción del modelo por separado; la IA no la recalcula.
+
+**“¿Qué pasa si Groq cambia de modelo?”**
+
+La app consulta `client.models.list()` cada hora, excluye modelos de audio/TTS/
+moderación, prioriza modelos de chat y hace *fallback* automático. No depende de un
+nombre hardcodeado.
+
+**“¿Cómo se despliega?”**
+
+Streamlit Community Cloud apunta a `app.py`, instala `requirements.txt`, usa Python
+3.12 (`runtime.txt`) y lee `GROQ_API_KEY` desde los secrets. La guía está en
+`docs/despliegue.md`.
+
+---
+
+## Apéndice técnico (para preguntas)
+
+- Pipeline: `ColumnTransformer` (StandardScaler + OneHotEncoder + TF-IDF) +
+  `GradientBoostingClassifier`.
+- Split: 80/20 estratificado, `random_state=42`; CV 5-fold.
+- Artefactos: `models/model.pkl`, `label_encoder.pkl`, `onehot_encoder.pkl`,
+  `tfidf_vectorizer.pkl`, `metrics.json`.
+- Dataset de producción: `data/eda_patentes.csv` (3,004 filas).
+- App: Streamlit ≥ 1.50, Altair, Groq SDK ≥ 0.11.
+- Comando local: `streamlit run app.py`.
+- Pruebas: `pytest -q`.
