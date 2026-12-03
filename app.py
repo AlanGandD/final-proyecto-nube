@@ -1859,7 +1859,8 @@ def sidebar(eda: pd.DataFrame) -> tuple[str, str]:
             st.markdown(
                 '<div class="pp-note">Sin clave de Groq. La predicción funciona, pero '
                 "la recomendación con IA no. Agrega <code>GROQ_API_KEY</code> en "
-                "<code>.streamlit/secrets.toml</code>.</div>",
+                "<strong>Settings → Secrets</strong> de Streamlit Cloud o en "
+                "<code>.streamlit/secrets.toml</code> (local).</div>",
                 unsafe_allow_html=True,
             )
         else:

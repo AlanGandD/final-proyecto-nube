@@ -14,7 +14,7 @@ con IA.
 |---|---|---|
 | 0:00–1:00 | Alan | Fuente de datos y problema |
 | 1:00–2:00 | Alan | Variables, limpieza y métricas |
-| 2:00–3:00 | Sarahi | Demo de la app: predicción y explorador |
+| 2:00–3:00 | Sarahi | Demo de la app: primera vista, predicción y explorador |
 | 3:00–4:00 | Sarahi | Groq, impacto, despliegue y cierre |
 
 ---
@@ -121,7 +121,20 @@ dato, no del modelo, y la app la hace visible con la gráfica de sensibilidad al
 > “Esta es PatentePredict, la app que construí con Streamlit. Consume el modelo que
 > entrenó Alan y agrega la capa de producto e IA.”
 
-**Demo 1: evaluación (45 s)**
+**Demo 0: primera vista — más aceptadas y más rechazadas (20 s)**
+
+1. Al abrir la app, **sin tocar nada**, señala la sección **Patentes más aceptadas y
+   más rechazadas**, justo debajo del título.
+2. Señala las dos tarjetas:
+   - **Más aceptadas:** ingeniería/física/electricidad 86%, química 82%, salud 78%.
+   - **Más rechazadas:** alimentos/agro 36%, salud 22%, química 18%.
+3. Cambia el agrupar por **Tipo de solicitante**: empresas 85% vs. instituciones 59%.
+4. Cambia a **Año de solicitud** y señala el corte 2016/2017.
+   > “Esto es lo primero que se ve: dónde se concentran las otorgadas y dónde las
+   > rechazadas, con títulos reales de ejemplo. Nada de esto depende de la IA; sale
+   > del dataset del IMPI.”
+
+**Demo 1: evaluación (35 s)**
 
 1. Pulsa el ejemplo **Caso 1 · Ingeniería (2015)**.
 2. Pulsa **Analizar viabilidad**.
@@ -160,11 +173,12 @@ dato, no del modelo, y la app la hace visible con la gráfica de sensibilidad al
 
 **Demo 4: recomendación con Groq (30 s)**
 
-1. Vuelve a **Evaluar Solicitud**.
-2. En **Recomendación estratégica**, elige un enfoque, por ejemplo
-   **Ruta de comercialización y licenciamiento**.
-3. La recomendación se genera automáticamente; si desactivas esa opción en el
-   sidebar, usa el botón **Generar recomendación con IA**.
+1. Vuelve a **Evaluar Solicitud** y baja hasta **Asistente de recomendación (Groq)**,
+   que ocupa todo el ancho debajo del diagnóstico.
+2. Elige un enfoque, por ejemplo **Ruta de comercialización y licenciamiento**.
+3. La recomendación se genera automáticamente dentro de su tarjeta, con el modelo
+   activo en un *badge*; si desactivas esa opción en el sidebar, usa el botón
+   **Generar recomendación con IA**.
 4. Lee en voz alta 2–3 viñetas:
    - Diagnóstico.
    - Ruta de acción (3 pasos).
@@ -188,11 +202,14 @@ dato, no del modelo, y la app la hace visible con la gráfica de sensibilidad al
 - Todo es **reproducible y de bajo costo**: datos abiertos + modelo ligero +
   Streamlit Cloud + Groq.
 
-**Despliegue (10 s)**
+**Despliegue y secretos (10 s)**
 
-> “El repositorio está en GitHub. La app se despliega en Streamlit Community Cloud
-> apuntando a `app.py`; las dependencias están fijadas en `requirements.txt` y la
-> clave de Groq vive en `st.secrets`, nunca en el repositorio. También corre en local
+> “El repositorio está en GitHub y la app corre en Streamlit Community Cloud
+> apuntando a `app.py`; las dependencias están fijadas en `requirements.txt`.
+> La clave de Groq **no está en el repositorio**: en Cloud se pega en
+> **Settings → Secrets** con el nombre `GROQ_API_KEY`. En local va en
+> `.streamlit/secrets.toml`, que Git ignora. Si falta la clave, la app muestra un
+> aviso y sigue funcionando la predicción y el explorador. También corre en local
 > con `streamlit run app.py`.”
 
 **Cierre (5 s)**
@@ -207,9 +224,14 @@ dato, no del modelo, y la app la hace visible con la gráfica de sensibilidad al
 
 - [ ] App corriendo en local o en Cloud y probada 5 minutos antes.
 - [ ] Ejemplos rápidos funcionando.
-- [ ] Clave de Groq activa y modelo visible en el sidebar.
+- [ ] En Cloud: secreto `GROQ_API_KEY` pegado en **Settings → Secrets** y app
+      reiniciada; en local: `.streamlit/secrets.toml` presente.
+- [ ] Sidebar mostrando **Conectado · N modelos de chat disponibles** (si dice
+      “Sin clave de Groq”, pegar el secreto y hacer **Reboot app**).
 - [ ] Una recomendación ya generada como respaldo (captura o pestaña abierta).
 - [ ] Pestañas **Explorar Datos (IMPI)** y **Modelo y Métricas** probadas.
+- [ ] Primera vista (**Patentes más aceptadas y más rechazadas**) probada con las
+      tres dimensiones de agrupación.
 - [ ] URL pública y repositorio a mano.
 - [ ] Cronómetro: 4 minutos.
 
@@ -217,7 +239,8 @@ dato, no del modelo, y la app la hace visible con la gráfica de sensibilidad al
 
 - La predicción, el explorador y la ficha del modelo funcionan **sin internet** en
   local.
-- Si Groq falla, la app muestra un aviso y conserva la predicción.
+- Si Groq falla **o no hay clave**, la app muestra el aviso “Sin clave de Groq” y
+  conserva la predicción: el Demo 0, 1, 2 y 3 se hacen igual.
 - Ten abierta `docs/img/prediccion.jpeg` con una recomendación generada.
 - Si no hay proyector, comparte la app por la URL pública o ejecuta en local.
 
@@ -273,9 +296,23 @@ nombre hardcodeado.
 
 **“¿Cómo se despliega?”**
 
-Streamlit Community Cloud apunta a `app.py`, instala `requirements.txt`, usa Python
-3.12 (`runtime.txt`) y lee `GROQ_API_KEY` desde los secrets. La guía está en
-`docs/despliegue.md`.
+Streamlit Community Cloud apunta a `app.py`, instala `requirements.txt` y usa Python
+3.12 (`runtime.txt`). La clave se pega en **Settings → Secrets** con el nombre
+`GROQ_API_KEY`:
+
+```toml
+GROQ_API_KEY = "gsk_..."
+```
+
+Ese secreto vive **solo en Streamlit Cloud**: el archivo `.streamlit/secrets.toml`
+local está en `.gitignore` y jamás se subió al repositorio (solo hay placeholders).
+La guía completa está en `docs/despliegue.md`.
+
+**“¿La clave está en el repositorio?”**
+
+No. Se revisó el historial completo de Git y de los documentos: solo existen
+placeholders `gsk_tu_clave_aqui`. La clave real está únicamente en los secrets de
+Cloud y en el archivo local ignorado.
 
 ---
 
