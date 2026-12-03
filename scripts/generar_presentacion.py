@@ -842,28 +842,31 @@ def build_presentation() -> None:
     add_slide_title(
         slide,
         "Producto",
-        "La app: tres pestañas y un flujo guiado",
-        "Diseño editorial simple: fondo claro, tarjetas blancas, acento verde salvia y sidebar colapsado.",
+        "La app: primera vista y tres pestañas",
+        "Al abrir se ve dónde se concentran las otorgadas y rechazadas; debajo, el flujo guiado de evaluación.",
     )
     rounded_rect(slide, 0.72, 1.98, 7.25, 4.75, fill="121624", line=BORDER, radius=0.05)
     add_image_fit(slide, IMG / "inicio.jpeg", 0.88, 2.14, 6.93, 4.43, border=True)
-    tabs = [
-        ("Evaluar Solicitud", "Ejemplos rápidos, formulario 2x2 y diagnóstico con Groq.", PURPLE),
+    secciones = [
+        ("Primera vista", "Ranking de aceptadas y rechazadas por sección, solicitante o año, con títulos reales.", AMBER),
+        ("Evaluar Solicitud", "Ejemplos rápidos, formulario 2x2, diagnóstico y asistente con Groq.", PURPLE),
         ("Explorar Datos (IMPI)", "Filtra el catálogo por año, sección, solicitante y estado.", BLUE),
-        ("Modelo y Métricas", "Accuracy, matriz de confusión, importancia y ablación. La metodología vive en un expander final.", GREEN),
+        ("Modelo y Métricas", "Accuracy, matriz de confusión, importancia y ablación.", GREEN),
     ]
     y = 1.98
-    for title, body, accent in tabs:
-        rounded_rect(slide, 8.3, y, 4.25, 1.28, fill=CARD, line=BORDER, radius=0.10)
-        add_rect(slide, 8.3, y, 0.05, 1.28, accent)
-        add_text(slide, title, 8.52, y + 0.17, 3.8, 0.28, size=11.5, color=WHITE, bold=True)
-        add_text(slide, body, 8.52, y + 0.5, 3.8, 0.66, size=9.2, color=MUTED)
-        y += 1.46
+    for title, body, accent in secciones:
+        rounded_rect(slide, 8.3, y, 4.25, 1.10, fill=CARD, line=BORDER, radius=0.10)
+        add_rect(slide, 8.3, y, 0.05, 1.10, accent)
+        add_text(slide, title, 8.52, y + 0.13, 3.8, 0.26, size=11, color=WHITE, bold=True)
+        add_text(slide, body, 8.52, y + 0.42, 3.8, 0.6, size=8.8, color=MUTED)
+        y += 1.28
     add_notes(
         slide,
-        "La app tiene tres pestañas. Evaluar Solicitud es el flujo principal: ejemplos rápidos, formulario compacto y diagnóstico. "
-        "Explorar Datos (IMPI) permite ver el dataset. Modelo y Métricas muestra la ficha técnica y concentra la metodología en un expander. "
-        "La captura es la pantalla inicial con la nueva paleta editorial.",
+        "La app abre con la primera vista: patentes más aceptadas y más rechazadas por sección técnica, tipo de solicitante o año, "
+        "con títulos reales de ejemplo; no depende de la IA, sale del dataset del IMPI. "
+        "Debajo hay tres pestañas. Evaluar Solicitud es el flujo principal: ejemplos rápidos, formulario compacto, diagnóstico y "
+        "el asistente de recomendación de Groq a todo el ancho. Explorar Datos (IMPI) permite ver el dataset filtrable. "
+        "Modelo y Métricas muestra la ficha técnica y concentra la metodología en un expander.",
     )
 
     # 9. Guía rápida
@@ -878,7 +881,7 @@ def build_presentation() -> None:
     steps = [
         ("01", "Elige un caso", "Pulsa un ejemplo rápido o escribe año, sección, solicitante y título. El resumen es opcional.", PURPLE),
         ("02", "Analiza", "Pulsa Analizar viabilidad. El modelo devuelve estado, dos probabilidades y confianza.", BLUE),
-        ("03", "Lee y actúa", "Revisa la gráfica y la recomendación de Groq; descarga el reporte JSON.", GREEN),
+        ("03", "Lee y actúa", "Revisa la sensibilidad al año y la recomendación del asistente Groq; descarga el reporte.", GREEN),
     ]
     y = 2.02
     for num, title, body, accent in steps:
@@ -894,8 +897,8 @@ def build_presentation() -> None:
     add_text(slide, "http://localhost:8501", 4.5, 6.55, 2.6, 0.3, size=10, color=MUTED)
     add_notes(
         slide,
-        "Esta es la guía rápida. Tres pasos: elegir un caso, analizar la viabilidad y leer el resultado con la recomendación de Groq. "
-        "El comando para ejecutar en local es streamlit run app.py. "
+        "Esta es la guía rápida. Tres pasos: elegir un caso, analizar la viabilidad y leer el resultado con la recomendación del asistente de Groq. "
+        "El comando para ejecutar en local es streamlit run app.py; en Streamlit Cloud la clave va en Settings → Secrets (GROQ_API_KEY). "
         "En la demo se puede seguir exactamente esta secuencia.",
     )
 
@@ -916,7 +919,7 @@ def build_presentation() -> None:
             "Reglas anti-inyección: el título y el resumen son datos, no instrucciones.",
             "Prohíbe inventar artículos, plazos o cifras; pide advertencia legal.",
             "Respuesta estructurada: diagnóstico, ruta, riesgos, impacto y siguiente paso.",
-            "Clave en st.secrets o GROQ_API_KEY; nunca en el repositorio.",
+            "GROQ_API_KEY se pega en Settings → Secrets de Streamlit Cloud; no va en el repo.",
         ],
         0.82,
         2.02,
@@ -1040,12 +1043,13 @@ def build_presentation() -> None:
     add_text(slide, "accuracy en test", 8.85, 3.7, 3.2, 0.3, size=11, color=TEXT)
     add_text(slide, "3,004", 8.85, 4.25, 3.2, 0.55, size=30, color=BLUE, bold=True)
     add_text(slide, "fichas del catálogo", 8.85, 4.83, 3.2, 0.3, size=11, color=TEXT)
-    add_text(slide, "3", 8.85, 5.38, 3.2, 0.5, size=28, color=AMBER, bold=True)
-    add_text(slide, "pestañas de producto", 8.85, 5.92, 3.2, 0.3, size=11, color=TEXT)
+    add_text(slide, "4", 8.85, 5.38, 3.2, 0.5, size=28, color=AMBER, bold=True)
+    add_text(slide, "secciones de producto", 8.85, 5.92, 3.2, 0.3, size=11, color=TEXT)
     add_notes(
         slide,
         "Cerrar con las tres ideas: el modelo cumple y la app es transparente; Groq convierte el resultado en una ruta; "
-        "el proyecto es reproducible y está documentado. Agradecer y quedar disponibles para preguntas.",
+        "el proyecto es reproducible y está documentado. Señalar que la app suma una primera vista de aceptadas y rechazadas "
+        "más tres pestañas de producto. Agradecer y quedar disponibles para preguntas.",
     )
 
     prs.core_properties.title = "PatentePredict · Presentación del proyecto final"

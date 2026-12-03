@@ -255,7 +255,8 @@ flowchart LR
 ```
 
 - **Datos/ML:** scripts reproducibles (`src/extraction.py`, `src/modeling.py`).
-- **Producto:** `app.py` con tres pestañas y un flujo guiado de evaluación.
+- **Producto:** `app.py` con una primera vista (ranking de aceptadas y rechazadas)
+  más tres pestañas y un flujo guiado de evaluación.
 - **Producción:** solo se necesitan `models/*.pkl`, `metrics.json` y
   `data/eda_patentes.csv`; no se descarga el XML.
 - **Seguridad:** la clave de Groq vive en `st.secrets` o `GROQ_API_KEY`, nunca en el
