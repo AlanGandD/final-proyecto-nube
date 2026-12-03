@@ -50,7 +50,8 @@ El proyecto convierte ese catálogo en una herramienta de orientación:
 
 | Pestaña | Qué hace |
 |---|---|
-| **Evaluar Solicitud** | Flujo guiado en 3 pasos: ejemplos rápidos, formulario compacto 2x2 y panel de diagnóstico con estado, dos probabilidades, gráfica de barras y recomendación de Groq. |
+| **Primera vista (antes de las pestañas)** | «Patentes más aceptadas y más rechazadas»: ranking con barra de la tasa de otorgamiento por sección técnica, tipo de solicitante o año (mínimo 20 solicitudes), con ejemplos reales de títulos otorgados y no otorgados. |
+| **Evaluar Solicitud** | Flujo guiado en 3 pasos: ejemplos rápidos, formulario compacto 2x2 y panel de diagnóstico con estado, dos probabilidades, gráfica de barras. El asistente de Groq se muestra en su propia tarjeta a todo el ancho, con el modelo activo en un badge. |
 | **Explorar Datos (IMPI)** | Filtros por año, sección, solicitante y estado; KPIs, evolución anual, distribución por sección, composición porcentual, tabla y descarga CSV. |
 | **Modelo y Métricas** | Accuracy, balanced accuracy, validación cruzada, comparación Random Forest vs. Gradient Boosting, matriz de confusión, reporte por clase, importancia de variables y ablación. La metodología, limitaciones y operación están en un expander al final. |
 

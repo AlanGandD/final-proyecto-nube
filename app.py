@@ -227,15 +227,15 @@ def inyectar_css() -> None:
             font-size: 0.98rem;
         }
 
-        .pp-card, .pp-ai-card, .pp-note, .pp-empty {
+        .pp-card, .pp-note, .pp-empty {
             background: var(--pp-surface);
             border: 1px solid var(--pp-border);
             border-left: 3px solid var(--pp-sage);
             border-radius: 12px;
             padding: 1rem 1.15rem;
         }
-        .pp-card h4, .pp-ai-card h4 { margin: 0 0 0.35rem; font-size: 0.98rem; }
-        .pp-card p, .pp-ai-card p { margin: 0; color: var(--pp-muted); font-size: 0.9rem; }
+        .pp-card h4 { margin: 0 0 0.35rem; font-size: 0.98rem; }
+        .pp-card p { margin: 0; color: var(--pp-muted); font-size: 0.9rem; }
         .pp-note { color: var(--pp-text); font-size: 0.88rem; }
         .pp-note strong { color: var(--pp-text); }
         [data-testid="stMarkdownContainer"] h2 {
@@ -248,7 +248,96 @@ def inyectar_css() -> None:
         }
         .pp-muted { color: var(--pp-muted); font-size: 0.84rem; }
         .pp-small { color: var(--pp-muted); font-size: 0.8rem; }
-        .pp-ai-card { margin: 0.35rem 0 0.5rem; }
+
+        /* Panel del asistente (chatbot): encabezado + respuesta dentro de la tarjeta */
+        .st-key-panel_ia {
+            background: var(--pp-surface);
+            border: 1px solid var(--pp-border) !important;
+            border-left: 3px solid var(--pp-sage) !important;
+            border-radius: 12px;
+            margin-top: 0.3rem;
+        }
+        .pp-ai-head {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            padding-bottom: 0.5rem;
+            margin-bottom: 0.55rem;
+            border-bottom: 1px solid var(--pp-border);
+        }
+        .pp-ai-head h4 { margin: 0; font-size: 0.95rem; }
+        .pp-ai-badge {
+            background: var(--pp-soft);
+            border: 1px solid var(--pp-border);
+            color: var(--pp-muted);
+            border-radius: 999px;
+            padding: 0.14rem 0.6rem;
+            font-size: 0.71rem;
+            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+            white-space: nowrap;
+        }
+        .st-key-panel_ia [data-testid="stMarkdownContainer"] { font-size: 0.9rem; }
+        .st-key-panel_ia [data-testid="stMarkdownContainer"] > :first-child { margin-top: 0; }
+        .st-key-panel_ia [data-testid="stMarkdownContainer"] h2,
+        .st-key-panel_ia [data-testid="stMarkdownContainer"] h3,
+        .st-key-panel_ia [data-testid="stMarkdownContainer"] h4 {
+            color: var(--pp-sage);
+            font-size: 0.95rem;
+            margin: 0.95rem 0 0.3rem;
+        }
+        .st-key-panel_ia [data-testid="stMarkdownContainer"] p { margin: 0 0 0.5rem; }
+        .st-key-panel_ia [data-testid="stMarkdownContainer"] ul,
+        .st-key-panel_ia [data-testid="stMarkdownContainer"] ol { margin: 0.2rem 0 0.55rem; }
+        .st-key-panel_ia [data-testid="stMarkdownContainer"] li { margin: 0.14rem 0; }
+        .st-key-panel_ia [data-testid="stMarkdownContainer"] strong { color: var(--pp-text); }
+
+        /* Ranking de patentes más aceptadas / más rechazadas (primera vista) */
+        .pp-rank {
+            background: var(--pp-surface);
+            border: 1px solid var(--pp-border);
+            border-radius: 12px;
+            padding: 0.85rem 1rem 0.95rem;
+        }
+        .pp-rank-title {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.82rem;
+            font-weight: 700;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            color: var(--pp-muted);
+            margin-bottom: 0.7rem;
+        }
+        .pp-rank-item { margin-bottom: 0.6rem; }
+        .pp-rank-item:last-child { margin-bottom: 0; }
+        .pp-rank-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 0.5rem;
+            font-size: 0.84rem;
+            margin-bottom: 0.24rem;
+        }
+        .pp-rank-name {
+            color: var(--pp-text);
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .pp-rank-val { font-weight: 700; color: var(--pp-text); white-space: nowrap; }
+        .pp-rank-track {
+            height: 7px;
+            border-radius: 999px;
+            background: var(--pp-soft);
+            overflow: hidden;
+        }
+        .pp-rank-fill { height: 100%; border-radius: 999px; }
+        .pp-rank-fill.ok { background: var(--pp-sage-soft); }
+        .pp-rank-fill.no { background: var(--pp-stone); }
+        .pp-rank-meta { font-size: 0.72rem; color: var(--pp-muted); margin-top: 0.18rem; }
 
         .pp-status {
             display: flex;
@@ -608,13 +697,15 @@ def renderizar_recomendacion(resultado: dict) -> None:
         with st.expander("Detalle técnico del error", expanded=False):
             st.caption(resultado["error"])
         return
-    st.markdown(
-        f'<div class="pp-ai-card"><h4>Recomendación estratégica con Groq</h4>'
-        f'<div class="pp-muted">Modelo activo: <code>{resultado.get("modelo", "—")}</code></div>'
-        f"</div>",
-        unsafe_allow_html=True,
-    )
-    st.markdown(resultado["texto"])
+
+    modelo_activo = html.escape(str(resultado.get("modelo") or "—"))
+    with st.container(border=True, key="panel_ia"):
+        st.markdown(
+            f'<div class="pp-ai-head"><h4>Recomendación estratégica con IA</h4>'
+            f'<span class="pp-ai-badge">Groq · {modelo_activo}</span></div>',
+            unsafe_allow_html=True,
+        )
+        st.markdown(resultado["texto"])
 
 
 def bloque_groq(payload: dict, pred_id: str, api_key: str, modelo: str, foco: str) -> None:
@@ -782,6 +873,140 @@ def kpi_fila(df: pd.DataFrame) -> None:
         f"{int(df['anio_solicitud'].min())}–{int(df['anio_solicitud'].max())}"
         if total
         else "—",
+    )
+
+
+# ---------------------------------------------------------------------------
+# Primera vista: patentes más aceptadas y más rechazadas
+# ---------------------------------------------------------------------------
+DIMENSIONES_RANKING = {
+    "Sección técnica": ("sector", 20),
+    "Tipo de solicitante": ("tipo_solicitante", 20),
+    "Año de solicitud": ("anio_solicitud", 20),
+}
+
+
+def _bloque_ranking(titulo: str, filas: pd.DataFrame, tipo: str) -> str:
+    """Lista horizontal con barra de porcentaje para cada categoría."""
+    if filas.empty:
+        return (
+            f'<div class="pp-rank"><div class="pp-rank-title">{titulo}</div>'
+            '<div class="pp-small">Sin categorías con suficientes solicitudes.</div></div>'
+        )
+    items = []
+    for _, fila in filas.iterrows():
+        if tipo == "aceptada":
+            valor = float(fila["tasa"])
+            meta = f'{int(fila["ok"]):,} de {int(fila["n"]):,} otorgadas'
+            clase = "ok"
+        else:
+            valor = 1.0 - float(fila["tasa"])
+            meta = f'{int(fila["n"] - fila["ok"]):,} de {int(fila["n"]):,} no otorgadas'
+            clase = "no"
+        nombre = html.escape(str(fila["categoria"]))
+        items.append(
+            '<div class="pp-rank-item">'
+            f'<div class="pp-rank-row"><span class="pp-rank-name">{nombre}</span>'
+            f'<span class="pp-rank-val">{valor:.0%}</span></div>'
+            '<div class="pp-rank-track">'
+            f'<div class="pp-rank-fill {clase}" style="width:{max(valor, 0.01):.2%}"></div>'
+            "</div>"
+            f'<div class="pp-rank-meta">{meta}</div>'
+            "</div>"
+        )
+    return (
+        f'<div class="pp-rank"><div class="pp-rank-title">{titulo}</div>'
+        + "".join(items)
+        + "</div>"
+    )
+
+
+def _ejemplos_titulo(df: pd.DataFrame, categoria_col: str, categoria, estado: str, n: int = 3) -> str:
+    """Títulos reales de ejemplo para la categoría líder de cada lista."""
+    sub = df[(df[categoria_col] == categoria) & (df["estado"] == estado)]
+    if sub.empty:
+        return ""
+    titulos = [
+        html.escape(str(t)[:110]) for t in sub["titulo"].head(n).tolist() if pd.notna(t)
+    ]
+    if not titulos:
+        return ""
+    items = "".join(f"<li>{t}</li>" for t in titulos)
+    etiqueta = "Ejemplos otorgados" if estado == "Otorgada-caduca" else "Ejemplos no otorgados"
+    return f'<div class="pp-rank-meta" style="margin-top:0.5rem;"><strong>{etiqueta}</strong><ul>{items}</ul></div>'
+
+
+def panel_primera_vista(eda: pd.DataFrame) -> None:
+    """Ranking visible desde el primer momento: más aceptadas y más rechazadas."""
+    if eda.empty:
+        return
+
+    st.markdown("#### Patentes más aceptadas y más rechazadas")
+    st.caption(
+        "Primera vista del catálogo del IMPI: dónde se concentran las solicitudes "
+        "otorgadas y dónde las no otorgadas. El porcentaje es la tasa de otorgamiento "
+        "dentro de cada categoría (mínimo 20 solicitudes)."
+    )
+
+    etiquetas = list(DIMENSIONES_RANKING.keys())
+    dimension = st.radio(
+        "Agrupar por",
+        etiquetas,
+        index=0,
+        horizontal=True,
+        key="rank_dimension",
+    )
+    columna, minimo = DIMENSIONES_RANKING[dimension]
+
+    df = eda.dropna(subset=[columna]).copy()
+    if columna == "sector":
+        df = df[df["sector"] != "Sin clasificar"]
+    df["ok"] = (df["estado"] == "Otorgada-caduca").astype(int)
+
+    resumen = (
+        df.groupby(columna)
+        .agg(n=("ok", "size"), ok=("ok", "sum"))
+        .reset_index()
+        .rename(columns={columna: "categoria"})
+    )
+    resumen = resumen[resumen["n"] >= minimo].copy()
+    resumen["tasa"] = resumen["ok"] / resumen["n"]
+    if resumen.empty:
+        st.markdown(
+            '<div class="pp-note">No hay categorías con al menos '
+            f"{minimo} solicitudes para esta dimensión.</div>",
+            unsafe_allow_html=True,
+        )
+        return
+
+    aceptadas = resumen.sort_values(["tasa", "n"], ascending=[False, False]).head(6)
+    rechazadas = resumen.sort_values(["tasa", "n"], ascending=[True, False]).head(6)
+
+    col_aceptadas, col_rechazadas = st.columns(2, gap="medium")
+    with col_aceptadas:
+        st.markdown(
+            _bloque_ranking("Más aceptadas", aceptadas, "aceptada"),
+            unsafe_allow_html=True,
+        )
+        lider = aceptadas.iloc[0]
+        st.markdown(
+            _ejemplos_titulo(df, columna, lider["categoria"], "Otorgada-caduca"),
+            unsafe_allow_html=True,
+        )
+    with col_rechazadas:
+        st.markdown(
+            _bloque_ranking("Más rechazadas", rechazadas, "rechazada"),
+            unsafe_allow_html=True,
+        )
+        lider = rechazadas.iloc[0]
+        st.markdown(
+            _ejemplos_titulo(df, columna, lider["categoria"], "No otorgada"),
+            unsafe_allow_html=True,
+        )
+
+    st.caption(
+        "Nota: «Sin clasificar» no entra en el ranking y las tasas describen este "
+        "snapshot del IMPI, no un criterio técnico generalizable."
     )
 
 
@@ -999,54 +1224,63 @@ def tab_prediccion(modelo, encoder, metricas, api_key: str, modelo_chat: str, ed
                     width="stretch",
                 )
 
-            st.markdown("##### Recomendación estratégica")
-            foco_label = st.selectbox(
-                "Enfoque de la recomendación",
-                list(FOCOS_IA.keys()),
-                key="foco_label",
-            )
-            payload = {
-                "titulo": pred["titulo"],
-                "resumen": pred["resumen"],
-                "anio": pred["anio"],
-                "sector": pred["sector"],
-                "tipo": pred["tipo_label"],
-                "etiqueta": etiqueta,
-                "confianza": pred["confianza"],
-                "probabilidades": pred["probabilidades"],
-            }
-            bloque_groq(
-                payload,
-                pred["id"],
-                api_key,
-                modelo_chat,
-                FOCOS_IA[foco_label],
-            )
+    # El asistente de IA vive fuera de las dos columnas para que el texto
+    # respire a todo el ancho y no quede apretado en un costado.
+    st.divider()
+    st.markdown("#### Asistente de recomendación (Groq)")
 
-            reporte = {
-                "generado_en": datetime.now(timezone.utc).isoformat(timespec="seconds"),
-                "modelo": metricas.get("best_model"),
-                "entrada": {
-                    "anio_solicitud": pred["anio"],
-                    "sector": pred["sector"],
-                    "tipo_solicitante": pred["tipo"],
-                    "titulo": pred["titulo"],
-                    "resumen": pred["resumen"],
-                },
-                "prediccion": {
-                    "clase": etiqueta,
-                    "probabilidades": pred["probabilidades"],
-                    "confianza": pred["confianza"],
-                },
-                "recomendacion_ia": st.session_state.get("recomendacion", {}).get("resultado"),
-            }
-            st.download_button(
-                "Descargar reporte (JSON)",
-                data=json.dumps(reporte, ensure_ascii=False, indent=2),
-                file_name=f"reporte_patente_{pred['id']}.json",
-                mime="application/json",
-                width="stretch",
-            )
+    pred = st.session_state.get("prediccion")
+    if not pred:
+        return
+
+    etiqueta = pred["etiqueta"]
+    foco_label = st.selectbox(
+        "Enfoque de la recomendación",
+        list(FOCOS_IA.keys()),
+        key="foco_label",
+    )
+    payload = {
+        "titulo": pred["titulo"],
+        "resumen": pred["resumen"],
+        "anio": pred["anio"],
+        "sector": pred["sector"],
+        "tipo": pred["tipo_label"],
+        "etiqueta": etiqueta,
+        "confianza": pred["confianza"],
+        "probabilidades": pred["probabilidades"],
+    }
+    bloque_groq(
+        payload,
+        pred["id"],
+        api_key,
+        modelo_chat,
+        FOCOS_IA[foco_label],
+    )
+
+    reporte = {
+        "generado_en": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "modelo": metricas.get("best_model"),
+        "entrada": {
+            "anio_solicitud": pred["anio"],
+            "sector": pred["sector"],
+            "tipo_solicitante": pred["tipo"],
+            "titulo": pred["titulo"],
+            "resumen": pred["resumen"],
+        },
+        "prediccion": {
+            "clase": etiqueta,
+            "probabilidades": pred["probabilidades"],
+            "confianza": pred["confianza"],
+        },
+        "recomendacion_ia": st.session_state.get("recomendacion", {}).get("resultado"),
+    }
+    st.download_button(
+        "Descargar reporte (JSON)",
+        data=json.dumps(reporte, ensure_ascii=False, indent=2),
+        file_name=f"reporte_patente_{pred['id']}.json",
+        mime="application/json",
+        width="stretch",
+    )
 
 
 def tab_explorador(eda: pd.DataFrame) -> None:
@@ -1676,6 +1910,7 @@ def main() -> None:
     api_key, modelo_chat = sidebar(eda)
 
     hero()
+    panel_primera_vista(eda)
     tab1, tab2, tab3 = st.tabs(
         [
             "Evaluar Solicitud",
