@@ -25,6 +25,7 @@ import os
 import re
 import uuid
 from datetime import datetime, timezone
+from io import BytesIO
 from pathlib import Path
 
 import altair as alt
@@ -39,6 +40,24 @@ try:  # La app sigue funcionando sin Groq si la dependencia no está instalada.
 except Exception:  # pragma: no cover - depende del entorno
     Groq = None  # type: ignore[assignment]
     GROQ_DISPONIBLE = False
+
+try:  # La descarga en PDF es opcional; sin reportlab solo queda el JSON.
+    from reportlab.lib import colors
+    from reportlab.lib.enums import TA_JUSTIFY
+    from reportlab.lib.pagesizes import letter
+    from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+    from reportlab.lib.units import mm
+    from reportlab.platypus import (
+        Paragraph,
+        SimpleDocTemplate,
+        Spacer,
+        Table,
+        TableStyle,
+    )
+
+    REPORTLAB_DISPONIBLE = True
+except Exception:  # pragma: no cover - depende del entorno
+    REPORTLAB_DISPONIBLE = False
 
 # ---------------------------------------------------------------------------
 # Configuración general
@@ -1024,6 +1043,290 @@ def _cargar_ejemplo(ejemplo: dict) -> None:
     st.session_state.pop("recomendacion", None)
 
 
+# ---------------------------------------------------------------------------
+# Reporte en PDF (reportlab)
+# ---------------------------------------------------------------------------
+PDF_SAGE = colors.HexColor("#527366")
+PDF_TEXTO = colors.HexColor("#26322D")
+PDF_MUTE = colors.HexColor("#66756E")
+PDF_BORDE = colors.HexColor("#E2E8E4")
+PDF_SOFT = colors.HexColor("#F7F8F6")
+
+
+def _pdf_texto(valor) -> str:
+    """Limpia texto para el PDF: quita marcas de Markdown y caracteres raros."""
+    if valor is None:
+        return ""
+    texto = str(valor)
+    # Quita encabezados/enfasis de Markdown conservando el texto.
+    texto = re.sub(r"^#{1,6}\s*", "", texto, flags=re.MULTILINE)
+    texto = re.sub(r"(\*\*|__|\*|_|`{1,3})", "", texto)
+    texto = re.sub(r"^\s*[-*+]\s+", "• ", texto, flags=re.MULTILINE)
+    texto = texto.replace("\r\n", "\n").replace("\r", "\n")
+    # Sustituye glifos tipográficos y símbolos que la fuente no trae.
+    texto = (
+        texto.replace("≥", ">=").replace("≤", "<=")
+        .replace("→", "->").replace("←", "<-")
+        .replace("≈", "~=").replace("…", "...")
+        .replace("–", "-").replace("—", "-")
+        .replace("‘", "'").replace("’", "'")
+        .replace("“", '"').replace("”", '"')
+        .replace("•", "-")
+    )
+    # Último filtro: cualquier resto fuera de cp1252 se descarta.
+    return texto.encode("cp1252", "ignore").decode("cp1252")
+
+
+def _pdf_parrafos(texto: str, estilo) -> list:
+    """Convierte texto en párrafos, respetando saltos de línea."""
+    bloqueados = []
+    for parte in re.split(r"\n{2,}", texto):
+        parte = parte.strip()
+        if not parte:
+            continue
+        lineas = [ln.strip() for ln in parte.split("\n") if ln.strip()]
+        bloqueados.append(Paragraph("<br/>".join(lineas), estilo))
+    return bloqueados
+
+
+def generar_pdf_reporte(reporte: dict) -> bytes:
+    """Construye el reporte de evaluación como PDF en memoria."""
+    if not REPORTLAB_DISPONIBLE:  # pragma: no cover - defensa
+        raise RuntimeError("reportlab no está instalado")
+
+    buffer = BytesIO()
+    doc = SimpleDocTemplate(
+        buffer,
+        pagesize=letter,
+        leftMargin=48,
+        rightMargin=48,
+        topMargin=52,
+        bottomMargin=48,
+        title="PatentePredict · Reporte de evaluación",
+        author="Alan Zayas Maldonado · Sarahi Yamileth García Bojorquez",
+    )
+
+    muestra = getSampleStyleSheet()
+    estilo_h1 = ParagraphStyle(
+        "ppH1",
+        parent=muestra["Heading1"],
+        fontName="Helvetica-Bold",
+        fontSize=13,
+        textColor=PDF_TEXTO,
+        spaceBefore=14,
+        spaceAfter=7,
+    )
+    estilo_cuerpo = ParagraphStyle(
+        "ppCuerpo",
+        parent=muestra["BodyText"],
+        fontName="Helvetica",
+        fontSize=9.5,
+        leading=13.5,
+        textColor=PDF_TEXTO,
+        alignment=TA_JUSTIFY,
+        spaceAfter=5,
+    )
+    estilo_dato = ParagraphStyle(
+        "ppDato",
+        parent=estilo_cuerpo,
+        fontSize=9,
+        leading=12,
+        spaceAfter=0,
+    )
+    estilo_etiqueta = ParagraphStyle(
+        "ppEtiqueta",
+        parent=estilo_dato,
+        fontName="Helvetica-Bold",
+        textColor=PDF_MUTE,
+    )
+    estilo_muted = ParagraphStyle(
+        "ppMuted",
+        parent=estilo_cuerpo,
+        fontSize=8.5,
+        textColor=PDF_MUTE,
+        alignment=0,
+    )
+
+    entrada = reporte.get("entrada", {})
+    prediccion = reporte.get("prediccion", {})
+    probabilidades = prediccion.get("probabilidades", {}) or {}
+    recomendacion = reporte.get("recomendacion_ia") or {}
+
+    ancho_util = doc.width
+    story: list = []
+
+    # --- Encabezado -------------------------------------------------------
+    cabecera = Paragraph(
+        '<font color="#FFFFFF"><b>PatentePredict</b> · Reporte de evaluación '
+        "de viabilidad</font>",
+        ParagraphStyle(
+            "ppCab",
+            fontName="Helvetica-Bold",
+            fontSize=12,
+            leading=16,
+            textColor=colors.white,
+        ),
+    )
+    tabla_cab = Table([[cabecera]], colWidths=[ancho_util])
+    tabla_cab.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), PDF_SAGE),
+                ("LEFTPADDING", (0, 0), (-1, -1), 12),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 12),
+                ("TOPPADDING", (0, 0), (-1, -1), 9),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 9),
+            ]
+        )
+    )
+    story.append(tabla_cab)
+    story.append(Spacer(1, 4))
+    story.append(
+        Paragraph(
+            f"Generado: {_pdf_texto(reporte.get('generado_en', ''))} · "
+            f"Modelo: {_pdf_texto(reporte.get('modelo', 'n/d'))}",
+            estilo_muted,
+        )
+    )
+
+    # --- 1. Solicitud evaluada -------------------------------------------
+    story.append(Paragraph("1. Solicitud evaluada", estilo_h1))
+    filas_solicitud = [
+        ["Año de solicitud", _pdf_texto(entrada.get("anio_solicitud"))],
+        ["Sector tecnológico", _pdf_texto(entrada.get("sector"))],
+        ["Tipo de solicitante", _pdf_texto(entrada.get("tipo_solicitante"))],
+        ["Título", _pdf_texto(entrada.get("titulo"))],
+        ["Resumen", _pdf_texto(entrada.get("resumen"))],
+    ]
+    datos_solicitud = [
+        [Paragraph(etiqueta, estilo_etiqueta), Paragraph(valor or "—", estilo_dato)]
+        for etiqueta, valor in filas_solicitud
+    ]
+    tabla_sol = Table(
+        datos_solicitud,
+        colWidths=[110, ancho_util - 110],
+        style=TableStyle(
+            [
+                ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                ("LINEBELOW", (0, 0), (-1, -2), 0.5, PDF_BORDE),
+                ("BACKGROUND", (0, 0), (0, -1), PDF_SOFT),
+                ("LEFTPADDING", (0, 0), (-1, -1), 7),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 7),
+                ("TOPPADDING", (0, 0), (-1, -1), 5),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 5),
+                ("BOX", (0, 0), (-1, -1), 0.5, PDF_BORDE),
+            ]
+        ),
+    )
+    story.append(tabla_sol)
+
+    # --- 2. Resultado -----------------------------------------------------
+    story.append(Paragraph("2. Resultado de la clasificación", estilo_h1))
+    confianza = prediccion.get("confianza")
+    confianza_txt = f"{confianza:.0%}" if isinstance(confianza, (int, float)) else "—"
+    caja_resultado = Paragraph(
+        f'<font color="#527366"><b>{_pdf_texto(prediccion.get("clase"))}</b></font>'
+        f'<br/><font color="#66756E" size="8.5">Confianza del modelo: {confianza_txt}</font>',
+        ParagraphStyle(
+            "ppResultado",
+            fontName="Helvetica",
+            fontSize=13,
+            leading=17,
+            textColor=PDF_TEXTO,
+        ),
+    )
+    tabla_res = Table([[caja_resultado]], colWidths=[ancho_util])
+    tabla_res.setStyle(
+        TableStyle(
+            [
+                ("BACKGROUND", (0, 0), (-1, -1), PDF_SOFT),
+                ("BOX", (0, 0), (-1, -1), 0.7, PDF_SAGE),
+                ("LEFTPADDING", (0, 0), (-1, -1), 10),
+                ("RIGHTPADDING", (0, 0), (-1, -1), 10),
+                ("TOPPADDING", (0, 0), (-1, -1), 8),
+                ("BOTTOMPADDING", (0, 0), (-1, -1), 8),
+            ]
+        )
+    )
+    story.append(tabla_res)
+    story.append(Spacer(1, 8))
+
+    if probabilidades:
+        story.append(
+            Paragraph("Probabilidad por clase", ParagraphStyle(
+                "ppSub", parent=estilo_cuerpo, fontName="Helvetica-Bold",
+                fontSize=9.5, spaceAfter=4,
+            ))
+        )
+        filas_prob = [
+            [
+                Paragraph(_pdf_texto(CLASES.get(c, {}).get("corto", c)), estilo_dato),
+                Paragraph(_pdf_texto(CLASES.get(c, {}).get("titulo", "")), estilo_dato),
+                Paragraph(f"{v:.1%}" if isinstance(v, (int, float)) else "—", estilo_dato),
+            ]
+            for c, v in sorted(probabilidades.items(), key=lambda kv: kv[1], reverse=True)
+        ]
+        tabla_prob = Table(
+            [[
+                Paragraph("Clase", estilo_etiqueta),
+                Paragraph("Detalle", estilo_etiqueta),
+                Paragraph("Prob.", estilo_etiqueta),
+            ]] + filas_prob,
+            colWidths=[70, ancho_util - 70 - 55, 55],
+        )
+        tabla_prob.setStyle(
+            TableStyle(
+                [
+                    ("VALIGN", (0, 0), (-1, -1), "TOP"),
+                    ("BACKGROUND", (0, 0), (-1, 0), PDF_SOFT),
+                    ("LINEBELOW", (0, 0), (-1, -1), 0.5, PDF_BORDE),
+                    ("BOX", (0, 0), (-1, -1), 0.5, PDF_BORDE),
+                    ("ALIGN", (-1, 0), (-1, -1), "RIGHT"),
+                    ("LEFTPADDING", (0, 0), (-1, -1), 7),
+                    ("RIGHTPADDING", (0, 0), (-1, -1), 7),
+                    ("TOPPADDING", (0, 0), (-1, -1), 4),
+                    ("BOTTOMPADDING", (0, 0), (-1, -1), 4),
+                ]
+            )
+        )
+        story.append(tabla_prob)
+
+    # --- 3. Recomendación IA ---------------------------------------------
+    story.append(Paragraph("3. Recomendación con IA", estilo_h1))
+    texto_ia = recomendacion.get("texto") if isinstance(recomendacion, dict) else None
+    if texto_ia:
+        story.extend(_pdf_parrafos(_pdf_texto(texto_ia), estilo_cuerpo))
+        modelo_ia = recomendacion.get("modelo")
+        if modelo_ia:
+            story.append(
+                Paragraph(f"Modelo de IA: {_pdf_texto(modelo_ia)}", estilo_muted)
+            )
+    else:
+        error_ia = (
+            recomendacion.get("error") if isinstance(recomendacion, dict) else None
+        )
+        story.append(
+            Paragraph(
+                _pdf_texto(error_ia) or "No se generó recomendación con IA para esta evaluación.",
+                estilo_muted,
+            )
+        )
+
+    # --- Pie --------------------------------------------------------------
+    story.append(Spacer(1, 16))
+    story.append(
+        Paragraph(
+            "PatentePredict · Proyecto final de Cómputo en la Nube (ISOF CLASS). "
+            "Desarrollado por Alan Zayas Maldonado y Sarahi Yamileth García Bojorquez. "
+            "Resultado orientativo; no constituye un dictamen legal.",
+            estilo_muted,
+        )
+    )
+
+    doc.build(story)
+    return buffer.getvalue()
+
+
 def tab_prediccion(modelo, encoder, metricas, api_key: str, modelo_chat: str, eda: pd.DataFrame) -> None:
     st.session_state.setdefault("anio", 2019)
     st.session_state.setdefault("sector", SECTORES[0])
@@ -1274,13 +1577,43 @@ def tab_prediccion(modelo, encoder, metricas, api_key: str, modelo_chat: str, ed
         },
         "recomendacion_ia": st.session_state.get("recomendacion", {}).get("resultado"),
     }
-    st.download_button(
-        "Descargar reporte (JSON)",
-        data=json.dumps(reporte, ensure_ascii=False, indent=2),
-        file_name=f"reporte_patente_{pred['id']}.json",
-        mime="application/json",
-        width="stretch",
-    )
+    if REPORTLAB_DISPONIBLE:
+        col_json, col_pdf = st.columns(2)
+        with col_json:
+            st.download_button(
+                "Descargar reporte (JSON)",
+                data=json.dumps(reporte, ensure_ascii=False, indent=2),
+                file_name=f"reporte_patente_{pred['id']}.json",
+                mime="application/json",
+                icon=":material/data_object:",
+                width="stretch",
+            )
+        with col_pdf:
+            try:
+                pdf_bytes = generar_pdf_reporte(reporte)
+                pdf_ok = True
+            except Exception:  # pragma: no cover - defensa
+                pdf_bytes = b""
+                pdf_ok = False
+            st.download_button(
+                "Descargar reporte (PDF)",
+                data=pdf_bytes,
+                file_name=f"reporte_patente_{pred['id']}.pdf",
+                mime="application/pdf",
+                icon=":material/picture_as_pdf:",
+                width="stretch",
+                disabled=not pdf_ok,
+                help=None if pdf_ok else "No se pudo generar el PDF en este entorno.",
+            )
+    else:  # Sin reportlab solo queda el JSON.
+        st.download_button(
+            "Descargar reporte (JSON)",
+            data=json.dumps(reporte, ensure_ascii=False, indent=2),
+            file_name=f"reporte_patente_{pred['id']}.json",
+            mime="application/json",
+            icon=":material/data_object:",
+            width="stretch",
+        )
 
 
 def tab_explorador(eda: pd.DataFrame) -> None:
@@ -1798,12 +2131,35 @@ def tab_metodologia(metricas: dict, eda: pd.DataFrame) -> None:
         st.markdown("#### Equipo y responsabilidades")
         equipo = pd.DataFrame(
             [
-                {"Integrante": "Alan", "Rol": "Extracción, limpieza, modelo y métricas"},
-                {"Integrante": "Sarahi", "Rol": "App Streamlit, Groq API, despliegue y documentación"},
+                {
+                    "Integrante": "Alan Zayas Maldonado",
+                    "Rol": "Extracción, limpieza, modelo y métricas",
+                },
+                {
+                    "Integrante": "Sarahi Yamileth García Bojorquez",
+                    "Rol": "App Streamlit, Groq API, despliegue y documentación",
+                },
             ]
         )
-        st.dataframe(equipo, width="stretch", hide_index=True)
+        st.dataframe(
+            equipo,
+            width="stretch",
+            hide_index=True,
+            column_config={"Integrante": st.column_config.TextColumn(width="large")},
+        )
         st.caption("Docente: Dra. Aiblis Susej Herrera Palafox · Cómputo en la Nube")
+        presentacion = Path(__file__).resolve().parent / "docs" / "Presentacion_PatentePredict.pptx"
+        if presentacion.exists():
+            st.download_button(
+                "Descargar presentación del proyecto (PPTX)",
+                data=presentacion.read_bytes(),
+                file_name=presentacion.name,
+                mime="application/vnd.openxmlformats-officedocument.presentationml.presentation",
+                width="stretch",
+                key="descargar_presentacion",
+            )
+        else:
+            st.caption("Presentación no disponible: `docs/Presentacion_PatentePredict.pptx`.")
         st.markdown("#### Enlaces")
         st.markdown(
             "- [Repositorio en GitHub](https://github.com/AlanGandD/final-proyecto-nube)\n"
@@ -1838,6 +2194,96 @@ streamlit run app.py""",
 
 
 # ---------------------------------------------------------------------------
+# Acerca de
+# ---------------------------------------------------------------------------
+DESARROLLADORES = [
+    {
+        "nombre": "Alan Zayas Maldonado",
+        "rol": "Desarrollador · Datos y modelos",
+        "detalle": (
+            "Extracción y preparación de los datos abiertos del IMPI, entrenamiento "
+            "del clasificador y exportación del artefacto del modelo."
+        ),
+    },
+    {
+        "nombre": "Sarahi Yamileth García Bojorquez",
+        "rol": "Desarrolladora · Aplicación y nube",
+        "detalle": (
+            "Interfaz Streamlit, integración con Groq, reportes (JSON/PDF) y "
+            "despliegue del proyecto en la nube."
+        ),
+    },
+]
+
+
+def _cerrar_acerca_de() -> None:
+    st.session_state["acerca_de"] = False
+
+
+@st.dialog("Acerca de", width="large", icon=":material/info:", on_dismiss=_cerrar_acerca_de)
+def dialogo_acerca_de() -> None:
+    st.markdown(
+        """
+        <div class="pp-card">
+            <h4>PatentePredict</h4>
+            <p>
+                Proyecto final de la clase <strong>Cómputo en la Nube (ISOF CLASS)</strong>:
+                una herramienta que estima la viabilidad de una solicitud de patente
+                a partir de datos abiertos del IMPI, con recomendaciones generadas
+                mediante IA (Groq). El resultado es orientativo y no sustituye un
+                dictamen legal.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
+
+    st.markdown("#### Desarrolladores del proyecto")
+    for persona in DESARROLLADORES:
+        st.markdown(
+            f"""
+            <div class="pp-card">
+                <h4>{html.escape(persona["nombre"])}</h4>
+                <p style="color:#527366;margin-top:-6px;">
+                    <strong>{html.escape(persona["rol"])}</strong>
+                </p>
+                <p>{html.escape(persona["detalle"])}</p>
+            </div>
+            """,
+            unsafe_allow_html=True,
+        )
+
+    st.caption("Docente: Dra. Aiblis Susej Herrera Palafox · Cómputo en la Nube.")
+    st.link_button(
+        "Repositorio del proyecto",
+        "https://github.com/AlanGandD/final-proyecto-nube",
+        icon=":material/code:",
+        width="stretch",
+    )
+
+    pptx = ROOT / "docs" / "Presentacion_PatentePredict.pptx"
+    if pptx.exists():
+        st.download_button(
+            "Descargar presentación del proyecto (PPTX)",
+            data=pptx.read_bytes(),
+            file_name=pptx.name,
+            mime="application/"
+            "vnd.openxmlformats-officedocument.presentationml.presentation",
+            icon=":material/slideshow:",
+            width="stretch",
+            key="descargar_presentacion_dialogo",
+        )
+
+    st.button(
+        "Cerrar",
+        key="cerrar_acerca_de",
+        icon=":material/close:",
+        width="stretch",
+        on_click=_cerrar_acerca_de,
+    )
+
+
+# ---------------------------------------------------------------------------
 # Sidebar
 # ---------------------------------------------------------------------------
 def sidebar(eda: pd.DataFrame) -> tuple[str, str]:
@@ -1845,6 +2291,16 @@ def sidebar(eda: pd.DataFrame) -> tuple[str, str]:
         st.markdown("## Configuración")
         st.caption("PatentePredict · ISOF CLASS")
         st.divider()
+
+        if st.button(
+            "Acerca de",
+            key="btn_acerca_de",
+            icon=":material/info:",
+            width="stretch",
+        ):
+            st.session_state["acerca_de"] = True
+        if st.session_state.get("acerca_de"):
+            dialogo_acerca_de()
 
         api_key = obtener_api_key()
         modelo_chat = ""
